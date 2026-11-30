@@ -51,17 +51,20 @@ export function Laptop({ children, className, label }: { children: React.ReactNo
 }
 
 export function Phone({ children, className, label }: { children: React.ReactNode; className?: string; label?: string }) {
-  // Bezel, corners and island are proportional to the phone's width, so the
-  // device keeps its shape from a 110px thumbnail to a 260px hero.
+  // The wrapper is a size container, so bezel, corners and island are measured
+  // in cqw: a share of the phone's own width (CSS % padding would use the
+  // parent's width and look thick on a small phone inside a wide layout).
   return (
-    <figure
-      className={cx('relative rounded-[14%/7%] bg-ink-900 p-[1.6%] shadow-[0_24px_48px_-20px_rgb(29_25_21/0.5)]', className)}
-      aria-label={label}
-    >
-      <div className="relative overflow-hidden rounded-[12.8%/6.4%] bg-ink-50">
-        <div className="absolute left-1/2 top-[1.6%] z-10 h-[2.8%] w-[26%] -translate-x-1/2 rounded-full bg-ink-900" aria-hidden />
-        {children}
-      </div>
-    </figure>
+    <div className={cx('relative', className)} style={{ containerType: 'inline-size' }}>
+      <figure
+        className="relative w-full rounded-[14cqw] bg-ink-900 p-[2.5cqw] shadow-[0_24px_48px_-20px_rgb(29_25_21/0.5)]"
+        aria-label={label}
+      >
+        <div className="relative overflow-hidden rounded-[11.5cqw] bg-ink-50">
+          <div className="absolute left-1/2 top-[3cqw] z-10 h-[6.5cqw] w-[27cqw] -translate-x-1/2 rounded-full bg-ink-900" aria-hidden />
+          {children}
+        </div>
+      </figure>
+    </div>
   );
 }
