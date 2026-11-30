@@ -153,7 +153,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo<WorkspaceState>(() => {
-    const workspace = workspaces.find((row) => row.id === selected) || workspaces[0] || null;
+    // Older dashboard pages still read the first business directly, so the
+    // selection is pinned to it until every page uses this context. Switching
+    // only some screens would let staff act on the wrong outlet.
+    const workspace = workspaces[0] || null;
+    void selected;
     return { workspace, workspaces, loading, error, unauthenticated, reload, switchTo };
   }, [workspaces, selected, loading, error, unauthenticated, reload, switchTo]);
 

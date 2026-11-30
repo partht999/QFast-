@@ -182,9 +182,9 @@ export class MenuService {
     return { id, deleted: true };
   }
 
-  /** Menu for staff order entry (POS). Available to floor staff, not just managers. */
+  /** Active dishes for order entry (POS) and recipe screens. Any active staff member may read it. */
   async getSellableMenu(businessId: string, userId: string) {
-    await this.access.requireStaff(userId, businessId, STAFF_ROLES.floor);
+    await this.access.requireStaff(userId, businessId);
     return this.prisma.menuCategory.findMany({
       where: { isActive: true, menu: { businessId, isActive: true } },
       orderBy: { sortOrder: 'asc' },

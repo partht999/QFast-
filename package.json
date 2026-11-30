@@ -13,7 +13,11 @@
     "db:migrate": "npm run db:migrate --workspace=packages/database",
     "db:seed": "npm run db:seed --workspace=packages/database",
     "db:seed:marketing": "npm run db:seed:marketing --workspace=packages/database",
-    "db:studio": "npm run db:studio --workspace=packages/database"
+    "db:studio": "npm run db:studio --workspace=packages/database",
+    "test": "npm test --workspace=@qfast/api",
+    "test:integration": "npm run test:integration --workspace=@qfast/api",
+    "typecheck": "npm run build --workspace=@qfast/shared && npm run typecheck --workspace=@qfast/api && tsc --noEmit -p apps/web/tsconfig.json",
+    "db:deploy": "npm run db:deploy --workspace=packages/database"
   },
   "devDependencies": {
     "concurrently": "^8.2.2",

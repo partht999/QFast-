@@ -1,0 +1,39 @@
+# Local development database (and optionally the API).
+#   docker compose up -d db          # PostgreSQL only; run the apps with `npm run dev`
+#   docker compose up --build        # PostgreSQL + API container
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: qfast
+      POSTGRES_PASSWORD: qfast-local-only
+      POSTGRES_DB: qfast
+    ports:
+      - "5432:5432"
+    volumes:
+      - qfast-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qfast"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    profiles: ["full"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://qfast:qfast-local-only@db:5432/qfast
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in your shell or .env}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set JWT_REFRESH_SECRET in your shell or .env}
+      FRONTEND_URL: http://localhost:3002
+      NODE_ENV: production
+      ENABLE_API_DOCS: "true"
+    ports:
+      - "3001:3001"
+
+volumes:
+  qfast-db:

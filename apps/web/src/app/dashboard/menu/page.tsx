@@ -36,6 +36,7 @@ export default function MenuManagementPage() {
     price: 250,
     isVeg: true,
     prepTimeMinutes: 15,
+    taxRate: 0,
     description: '',
     servedAs: '',
     badge: '',
@@ -142,6 +143,7 @@ export default function MenuManagementPage() {
             price: Number(itemForm.price),
             isVeg: itemForm.isVeg,
             prepTimeMinutes: Number(itemForm.prepTimeMinutes),
+            taxRate: Number(itemForm.taxRate) || 0,
             description: itemForm.description.trim() || undefined,
             servedAs: itemForm.servedAs.trim() || undefined,
             badge: itemForm.badge || null,
@@ -164,6 +166,7 @@ export default function MenuManagementPage() {
             price: Number(itemForm.price),
             isVeg: itemForm.isVeg,
             prepTimeMinutes: Number(itemForm.prepTimeMinutes),
+            taxRate: Number(itemForm.taxRate) || 0,
             description: itemForm.description.trim() || undefined,
             servedAs: itemForm.servedAs.trim() || undefined,
             badge: itemForm.badge || null,
@@ -174,7 +177,7 @@ export default function MenuManagementPage() {
         toast.success('Dish Added', `"${itemForm.name}" is now on your menu.`);
       }
 
-      setItemForm({ name: '', price: 250, isVeg: true, prepTimeMinutes: 15, description: '', servedAs: '', badge: '', imageUrl: '' });
+      setItemForm({ name: '', price: 250, isVeg: true, prepTimeMinutes: 15, taxRate: 0, description: '', servedAs: '', badge: '', imageUrl: '' });
       setEditingItem(null);
       setShowItemModal(false);
       fetchData();
@@ -246,7 +249,7 @@ export default function MenuManagementPage() {
 
   const openAddItemModal = (catId?: string) => {
     setEditingItem(null);
-    setItemForm({ name: '', price: 250, isVeg: true, prepTimeMinutes: 15, description: '', servedAs: '', badge: '', imageUrl: '' });
+    setItemForm({ name: '', price: 250, isVeg: true, prepTimeMinutes: 15, taxRate: 0, description: '', servedAs: '', badge: '', imageUrl: '' });
     if (catId) {
       setSelectedCategoryId(catId);
     } else if (menu?.categories?.length > 0) {
@@ -263,6 +266,7 @@ export default function MenuManagementPage() {
       price: Number(item.price),
       isVeg: item.isVeg,
       prepTimeMinutes: item.prepTimeMinutes || 15,
+      taxRate: Number(item.taxRate) || 0,
       description: item.description || '',
       servedAs: item.servedAs || '',
       badge: item.badge || '',
@@ -697,6 +701,25 @@ export default function MenuManagementPage() {
                     className="w-full border border-gray-200 rounded-xl px-3.5 py-2 text-xs focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 focus:outline-hidden"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label htmlFor="item-tax-rate" className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">
+                  GST / tax (%)
+                </label>
+                <input
+                  id="item-tax-rate"
+                  type="number"
+                  min="0"
+                  max="40"
+                  step="0.01"
+                  value={itemForm.taxRate}
+                  onChange={(e) => setItemForm({ ...itemForm, taxRate: Number(e.target.value) })}
+                  className="w-full border border-gray-200 rounded-xl px-3.5 py-2 text-xs focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 focus:outline-hidden"
+                />
+                <p className="mt-1 text-[11px] text-gray-500">
+                  Charged on every bill for this dish. Most GST-registered restaurants charge 5%. Leave 0 if you are not registered.
+                </p>
               </div>
 
               <div>

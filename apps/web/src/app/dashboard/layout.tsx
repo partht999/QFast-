@@ -95,7 +95,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { workspace, workspaces, loading, unauthenticated, switchTo } = useWorkspace();
+  const { workspace, loading, unauthenticated } = useWorkspace();
   const [collapsed, setCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [email, setEmail] = useState('');
@@ -196,31 +196,14 @@ function Shell({ children }: { children: React.ReactNode }) {
         </div>
         {!collapsed && workspace && (
           <div className="border-b border-line px-3 py-3">
-            {workspaces.length > 1 ? (
-              <label className="block">
-                <span className="sr-only">Outlet</span>
-                <select
-                  value={workspace.id}
-                  onChange={(event) => switchTo(event.target.value)}
-                  className="h-9 w-full rounded-control border border-line bg-surface-2 px-2 text-sm font-medium text-fg"
-                >
-                  {workspaces.map((row) => (
-                    <option key={row.id} value={row.id}>
-                      {row.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : (
-              <div className="flex items-center gap-2 px-1">
-                {workspace.logoUrl ? (
-                  <img src={workspace.logoUrl} alt="" className="h-7 w-7 rounded object-cover" />
-                ) : (
-                  <span className="flex h-7 w-7 items-center justify-center rounded bg-accent-soft text-xs font-semibold text-accent-hover">{workspace.name[0]}</span>
-                )}
-                <span className="truncate text-sm font-medium">{workspace.name}</span>
-              </div>
-            )}
+            <div className="flex items-center gap-2 px-1">
+              {workspace.logoUrl ? (
+                <img src={workspace.logoUrl} alt="" className="h-7 w-7 rounded object-cover" />
+              ) : (
+                <span className="flex h-7 w-7 items-center justify-center rounded bg-accent-soft text-xs font-semibold text-accent-hover">{workspace.name[0]}</span>
+              )}
+              <span className="truncate text-sm font-medium">{workspace.name}</span>
+            </div>
           </div>
         )}
         <nav aria-label="Main" className="flex-1 overflow-y-auto px-2 py-3">

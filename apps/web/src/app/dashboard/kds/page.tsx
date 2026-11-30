@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { useWorkspace } from '@/lib/session';
+import { useBusinessEvents } from '@/lib/realtime';
 import {
   ChefHat,
   Clock,
@@ -148,11 +150,15 @@ export default function KDSPage() {
     }
   };
 
+  // New and changed tickets arrive over the authenticated socket. If the socket
+  // drops, the hook falls back to refetching every 5 seconds.
+  const { workspace } = useWorkspace();
+  const fetchRef = useRef(fetchOrders);
+  fetchRef.current = fetchOrders;
   useEffect(() => {
-    fetchOrders();
-    const interval = setInterval(fetchOrders, 3000);
-    return () => clearInterval(interval);
+    fetchRef.current();
   }, []);
+  useBusinessEvents(workspace?.id, ['order:new', 'order:updated'], () => fetchRef.current(), 5000);
 
   const kitchenHeld = (order: any) =>
     Boolean(order.queueToken) && order.queueToken.status !== 'CALLED' && order.queueToken.status !== 'SEATED';

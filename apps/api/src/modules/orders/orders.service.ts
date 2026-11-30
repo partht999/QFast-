@@ -221,6 +221,7 @@ export class OrdersService {
         table: true,
         queueToken: true,
         items: {
+          where: { voidedAt: null },
           include: { menuItem: true },
         },
         payments: true,
@@ -265,6 +266,7 @@ export class OrdersService {
         table: true,
         queueToken: true,
         items: {
+          where: { voidedAt: null },
           include: { menuItem: true },
         },
         payments: true,
@@ -289,6 +291,7 @@ export class OrdersService {
         table: true,
         queueToken: true,
         items: {
+          where: { voidedAt: null },
           include: { menuItem: true },
         },
         payments: true,
@@ -335,7 +338,7 @@ export class OrdersService {
       include: {
         table: true,
         queueToken: true,
-        items: { include: { menuItem: true } },
+        items: { where: { voidedAt: null }, include: { menuItem: true } },
         payments: true,
       },
       orderBy: { createdAt: 'asc' },
