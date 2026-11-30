@@ -356,13 +356,14 @@ export function OverviewScreen() {
 
 /** Guest phone: the QR menu at the table. Natural width ≈ 280px. */
 export function GuestMenuPhone() {
-  const items: Array<[string, number, boolean, string, number]> = [
-    ['Paneer Tikka', 325, true, 'Chargrilled cottage cheese, mint yoghurt', 2],
-    ['Chicken 65', 345, false, 'Curry leaves, red chilli, crisp', 0],
-    ['Dal Makhani', 295, true, 'Slow-cooked overnight, cream', 1],
+  const photo = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=240&h=200&q=75`;
+  const items: Array<[string, number, boolean, string, number, string]> = [
+    ['Paneer Tikka', 325, true, 'Chargrilled cottage cheese, mint yoghurt', 2, photo('photo-1567188040759-fb8a883dc6d8')],
+    ['Chicken Pepper Fry', 365, false, 'Pepper-crusted chicken, curry leaves', 0, photo('photo-1603894584373-5ac82b2ae398')],
+    ['Smoky Butter Paneer', 385, true, 'Tandoor-finished paneer, silky tomato gravy', 1, photo('photo-1631452180519-c014fe946bc7')],
   ];
   return (
-    <div className="relative h-[560px] pt-16 text-ink-900">
+    <div className="relative h-[560px] pt-12 text-ink-900">
       <div className="px-4">
         <div className="flex items-center gap-2.5">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink-900 font-display text-lg font-semibold text-white">S</span>
@@ -380,7 +381,7 @@ export function GuestMenuPhone() {
           <span className="px-2.5 py-1 text-ink-600">Breads</span>
         </div>
         <p className="mt-3 font-display text-[15px] font-semibold">Starters</p>
-        {items.map(([name, price, isVeg, desc, qty]) => (
+        {items.map(([name, price, isVeg, desc, qty, image]) => (
           <div key={name} className="flex gap-3 border-b border-ink-200 py-3">
             <div className="min-w-0 flex-1">
               {veg(isVeg)}
@@ -389,7 +390,7 @@ export function GuestMenuPhone() {
               <p className="mt-1 line-clamp-2 text-[11px] text-ink-500">{desc}</p>
             </div>
             <div className="relative w-[78px] shrink-0 pb-3">
-              <div className="h-[66px] rounded-lg bg-gradient-to-br from-ember-200 via-marigold-200 to-basil-200" />
+              <img src={image} alt="" loading="lazy" className="h-[66px] w-full rounded-lg bg-ink-200 object-cover" />
               <div className={cx('absolute inset-x-1.5 bottom-0 flex h-7 items-center justify-center rounded-md text-[11px] font-semibold shadow', qty ? 'bg-ember-600 text-white' : 'border border-ink-200 bg-white text-ember-600')}>
                 {qty ? `−  ${qty}  +` : 'ADD'}
               </div>
@@ -400,7 +401,7 @@ export function GuestMenuPhone() {
       <div className="absolute inset-x-2.5 bottom-3 flex h-12 items-center justify-between rounded-xl bg-ember-600 px-4 text-white shadow-lg">
         <span>
           <span className="block text-[10px] text-ember-100">3 items · Table 6</span>
-          <span className="font-display text-[15px] font-semibold">₹996.45</span>
+          <span className="font-display text-[15px] font-semibold">₹1,086.75</span>
         </span>
         <span className="text-[12.5px] font-medium">View order →</span>
       </div>
@@ -411,7 +412,7 @@ export function GuestMenuPhone() {
 /** Guest phone: their place in the waitlist. */
 export function GuestQueuePhone() {
   return (
-    <div className="h-[560px] px-4 pt-16 text-center text-ink-900">
+    <div className="h-[560px] px-4 pt-14 text-center text-ink-900">
       <p className="text-[11px] font-medium text-ember-600">Your place in line</p>
       <p className="font-display text-[20px] font-semibold">Saffron &amp; Salt</p>
       <div className="ticket mt-5 rounded-2xl px-4 pb-4 pt-4 shadow-lift" style={{ ['--tear' as string]: '64%' }}>
@@ -445,7 +446,7 @@ export function GuestTrackPhone() {
     ['Served', 'next'],
   ];
   return (
-    <div className="h-[560px] px-4 pt-16 text-ink-900">
+    <div className="h-[560px] px-4 pt-14 text-ink-900">
       <p className="text-[11px] text-ink-500">Saffron &amp; Salt</p>
       <p className="font-display text-[22px] font-semibold">Order #K7Q2RM</p>
       <ol className="mt-5">

@@ -36,24 +36,30 @@ export function ScaledScreen({ width = 1280, height = 800, children }: { width?:
 }
 
 export function Laptop({ children, className, label }: { children: React.ReactNode; className?: string; label?: string }) {
+  // Bezel, radius and base scale with the laptop's width so it stays slim on phones.
   return (
     <figure className={cx('relative', className)} aria-label={label}>
-      <div className="rounded-t-[18px] bg-ink-900 p-[1.6%] pb-[2.2%] shadow-[0_40px_80px_-30px_rgb(29_25_21/0.55)] ring-1 ring-black/40">
-        <div className="mx-auto mb-[0.9%] h-1.5 w-1.5 rounded-full bg-ink-700" aria-hidden />
-        <div className="overflow-hidden rounded-[6px] bg-white">{children}</div>
+      <div className="rounded-t-[2.2%_3.4%] bg-ink-900 p-[0.9%] pb-[1.3%] shadow-[0_30px_60px_-30px_rgb(29_25_21/0.45)] sm:p-[1.2%] sm:pb-[1.7%]">
+        <div className="mx-auto mb-[0.7%] hidden h-1.5 w-1.5 rounded-full bg-ink-700 sm:block" aria-hidden />
+        <div className="overflow-hidden rounded-[0.6%/0.95%] bg-white">{children}</div>
       </div>
-      <div className="relative mx-[-6%] h-3 rounded-b-[14px] bg-gradient-to-b from-ink-300 to-ink-400 sm:h-4" aria-hidden>
-        <div className="absolute left-1/2 top-0 h-1.5 w-[16%] -translate-x-1/2 rounded-b-lg bg-ink-500/60" />
+      <div className="relative mx-[-3%] h-[1.4vw] max-h-4 min-h-[6px] rounded-b-[40%_100%] bg-gradient-to-b from-ink-300 to-ink-400" aria-hidden>
+        <div className="absolute left-1/2 top-0 h-1/2 w-[14%] -translate-x-1/2 rounded-b-md bg-ink-500/50" />
       </div>
     </figure>
   );
 }
 
 export function Phone({ children, className, label }: { children: React.ReactNode; className?: string; label?: string }) {
+  // Bezel, corners and island are proportional to the phone's width, so the
+  // device keeps its shape from a 110px thumbnail to a 260px hero.
   return (
-    <figure className={cx('relative rounded-[34px] bg-ink-900 p-[7px] shadow-[0_30px_60px_-24px_rgb(29_25_21/0.6)] ring-1 ring-black/40', className)} aria-label={label}>
-      <div className="relative overflow-hidden rounded-[28px] bg-ink-50">
-        <div className="absolute left-1/2 top-2 z-10 h-[18px] w-[34%] -translate-x-1/2 rounded-full bg-ink-900" aria-hidden />
+    <figure
+      className={cx('relative rounded-[14%/7%] bg-ink-900 p-[1.6%] shadow-[0_24px_48px_-20px_rgb(29_25_21/0.5)]', className)}
+      aria-label={label}
+    >
+      <div className="relative overflow-hidden rounded-[12.8%/6.4%] bg-ink-50">
+        <div className="absolute left-1/2 top-[1.6%] z-10 h-[2.8%] w-[26%] -translate-x-1/2 rounded-full bg-ink-900" aria-hidden />
         {children}
       </div>
     </figure>

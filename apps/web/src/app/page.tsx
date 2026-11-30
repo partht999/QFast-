@@ -109,7 +109,7 @@ export default function HomePage() {
                 <PosScreen />
               </ScaledScreen>
             </Laptop>
-            <Phone className="absolute -bottom-[12%] -right-1 w-[22%] min-w-[110px] max-w-[250px] animate-float sm:-right-5 lg:-right-14" label="Guest QR menu on a phone">
+            <Phone className="absolute -bottom-[12%] -right-1 w-[32%] min-w-[118px] max-w-[250px] sm:w-[22%] animate-float sm:-right-5 lg:-right-14" label="Guest QR menu on a phone">
               <ScaledScreen width={280} height={560}><GuestMenuPhone /></ScaledScreen>
             </Phone>
             </div>
