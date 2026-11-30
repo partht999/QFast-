@@ -89,6 +89,34 @@ enum OrderSource {
   RESERVATION_PREORDER
   QUEUE_PREORDER
   INTEGRATION
+  POS
+}
+
+enum ServiceType {
+  DINE_IN
+  TAKEAWAY
+  DELIVERY
+}
+
+enum DiscountKind {
+  PERCENT
+  FLAT
+}
+
+enum StockMovementType {
+  OPENING
+  PURCHASE
+  SALE
+  SALE_REVERSAL
+  ADJUSTMENT
+  WASTAGE
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  ORDERED
+  RECEIVED
+  CANCELLED
 }
 
 enum PaymentStatus {
@@ -175,17 +203,17 @@ enum SponsorPlacementSlot {
 // ─── Plans & Entitlements ────────────────────────────────────────────────────
 
 model Plan {
-  id           String         @id @default(cuid())
-  name         String
-  tier         PlanTier       @unique
-  description  String?
-  priceMonthly Decimal        @db.Decimal(10, 2)
-  priceYearly  Decimal        @db.Decimal(10, 2)
-  isActive     Boolean        @default(true)
-  features     PlanFeature[]
+  id            String         @id @default(cuid())
+  name          String
+  tier          PlanTier       @unique
+  description   String?
+  priceMonthly  Decimal        @db.Decimal(10, 2)
+  priceYearly   Decimal        @db.Decimal(10, 2)
+  isActive      Boolean        @default(true)
+  features      PlanFeature[]
   subscriptions Subscription[]
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
 }
 
 model PlanFeature {
@@ -248,48 +276,52 @@ model RefreshToken {
 // ─── Business & Branches ─────────────────────────────────────────────────────
 
 model Business {
-  id                   String                 @id @default(cuid())
-  name                 String
-  slug                 String                 @unique
-  type                 BusinessType           @default(RESTAURANT)
-  status               BusinessStatus         @default(PENDING)
-  phone                String?
-  email                String?
-  address              String?
-  logoUrl              String?
-  coverUrl             String?
-  instagramHandle      String?
-  gstin                String?
-  timezone             String                 @default("Asia/Kolkata")
-  currencyCode         String                 @default("INR")
-  googlePlaceId        String?
-  googleReviewUrl      String?
-  branches             BusinessBranch[]
-  staff                Staff[]
-  menus                Menu[]
-  tables               Table[]
-  queues               Queue[]
-  reservations         Reservation[]
-  orders               Order[]
-  customers            CustomerBusiness[]
-  qrCodes              QRCode[]
-  subscriptions        Subscription[]
+  id                    String                 @id @default(cuid())
+  name                  String
+  slug                  String                 @unique
+  type                  BusinessType           @default(RESTAURANT)
+  status                BusinessStatus         @default(PENDING)
+  phone                 String?
+  email                 String?
+  address               String?
+  logoUrl               String?
+  coverUrl              String?
+  instagramHandle       String?
+  gstin                 String?
+  timezone              String                 @default("Asia/Kolkata")
+  currencyCode          String                 @default("INR")
+  googlePlaceId         String?
+  googleReviewUrl       String?
+  branches              BusinessBranch[]
+  staff                 Staff[]
+  menus                 Menu[]
+  tables                Table[]
+  queues                Queue[]
+  reservations          Reservation[]
+  orders                Order[]
+  customers             CustomerBusiness[]
+  qrCodes               QRCode[]
+  subscriptions         Subscription[]
   subscriptionOverrides SubscriptionOverride[]
-  notifications        Notification[]
-  integrations         Integration[]
-  loyaltyProgram       LoyaltyProgram?
-  offers               Offer[]
-  campaigns            Campaign[]
-  sponsorPlacements    SponsorPlacement[]
-  feedbackItems        Feedback[]
-  reviewRequests       ReviewRequest[]
-  auditLogs            AuditLog[]
-  messageCreditLedger  MessageCreditLedger[]
-  payments             Payment[]
-  media                MediaAsset[]
-  visits               CustomerVisit[]
-  createdAt            DateTime               @default(now())
-  updatedAt            DateTime               @updatedAt
+  notifications         Notification[]
+  integrations          Integration[]
+  loyaltyProgram        LoyaltyProgram?
+  offers                Offer[]
+  campaigns             Campaign[]
+  sponsorPlacements     SponsorPlacement[]
+  feedbackItems         Feedback[]
+  reviewRequests        ReviewRequest[]
+  auditLogs             AuditLog[]
+  messageCreditLedger   MessageCreditLedger[]
+  payments              Payment[]
+  media                 MediaAsset[]
+  visits                CustomerVisit[]
+  inventoryItems        InventoryItem[]
+  suppliers             Supplier[]
+  purchaseOrders        PurchaseOrder[]
+  stockMovements        StockMovement[]
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
 }
 
 model MediaAsset {
@@ -324,18 +356,18 @@ model BusinessBranch {
 // ─── Staff & Roles ───────────────────────────────────────────────────────────
 
 model Staff {
-  id          String           @id @default(cuid())
+  id          String            @id @default(cuid())
   userId      String
-  user        User             @relation(fields: [userId], references: [id])
+  user        User              @relation(fields: [userId], references: [id])
   businessId  String
-  business    Business         @relation(fields: [businessId], references: [id])
+  business    Business          @relation(fields: [businessId], references: [id])
   branchId    String?
-  branch      BusinessBranch?  @relation(fields: [branchId], references: [id])
+  branch      BusinessBranch?   @relation(fields: [branchId], references: [id])
   role        UserRole
-  isActive    Boolean          @default(true)
+  isActive    Boolean           @default(true)
   permissions StaffPermission[]
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
 
   @@unique([userId, businessId])
   @@index([businessId])
@@ -466,6 +498,8 @@ model MenuItem {
   taxRate         Decimal              @default(0) @db.Decimal(5, 2)
   sortOrder       Int                  @default(0)
   stockCount      Int?
+  isArchived      Boolean              @default(false)
+  recipeLines     RecipeLine[]
   variants        MenuVariant[]
   addons          MenuAddon[]
   orderItems      OrderItem[]
@@ -527,63 +561,63 @@ model Table {
 // ─── Queue ───────────────────────────────────────────────────────────────────
 
 model Queue {
-  id         String         @id @default(cuid())
-  businessId String
-  business   Business       @relation(fields: [businessId], references: [id])
-  branchId   String?
-  branch     BusinessBranch? @relation(fields: [branchId], references: [id])
-  name       String         @default("Main Queue")
-  department String?
-  serviceName String?
-  doctorName String?
-  isOpen     Boolean        @default(true)
-  isPaused   Boolean        @default(false)
-  isArchived Boolean        @default(false)
-  remoteJoinEnabled Boolean @default(true)
-  averageWaitMinutes Int    @default(8)
-  arrivalGraceMinutes Int   @default(10)
-  dailySequence Int         @default(0)
-  lastSequenceDate String?
-  tokens     QueueToken[]
-  createdAt  DateTime       @default(now())
-  updatedAt  DateTime       @updatedAt
+  id                  String          @id @default(cuid())
+  businessId          String
+  business            Business        @relation(fields: [businessId], references: [id])
+  branchId            String?
+  branch              BusinessBranch? @relation(fields: [branchId], references: [id])
+  name                String          @default("Main Queue")
+  department          String?
+  serviceName         String?
+  doctorName          String?
+  isOpen              Boolean         @default(true)
+  isPaused            Boolean         @default(false)
+  isArchived          Boolean         @default(false)
+  remoteJoinEnabled   Boolean         @default(true)
+  averageWaitMinutes  Int             @default(8)
+  arrivalGraceMinutes Int             @default(10)
+  dailySequence       Int             @default(0)
+  lastSequenceDate    String?
+  tokens              QueueToken[]
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
 
   @@index([businessId])
 }
 
 model QueueToken {
-  id               String           @id @default(cuid())
-  queueId          String
-  queue            Queue            @relation(fields: [queueId], references: [id])
-  customerId       String?
-  customerName     String
-  customerPhone    String
-  guestSecretHash  String?
-  partySize        Int              @default(1)
-  tokenNumber      Int
-  status           QueueTokenStatus @default(WAITING)
-  source           QueueEntrySource @default(REMOTE)
-  estimatedWaitMin Int?
-  doctorName       String?
-  serviceName      String?
-  priority         Int              @default(0)
-  calledAt         DateTime?
+  id                String           @id @default(cuid())
+  queueId           String
+  queue             Queue            @relation(fields: [queueId], references: [id])
+  customerId        String?
+  customerName      String
+  customerPhone     String
+  guestSecretHash   String?
+  partySize         Int              @default(1)
+  tokenNumber       Int
+  status            QueueTokenStatus @default(WAITING)
+  source            QueueEntrySource @default(REMOTE)
+  estimatedWaitMin  Int?
+  doctorName        String?
+  serviceName       String?
+  priority          Int              @default(0)
+  calledAt          DateTime?
   arrivalDeadlineAt DateTime?
-  onTheWayAt       DateTime?
-  arrivedAt        DateTime?
-  seatedAt         DateTime?
-  servedAt         DateTime?
-  completedAt      DateTime?
-  cancelledAt      DateTime?
-  notes            String?
-  tableId          String?
-  table            Table?           @relation(fields: [tableId], references: [id])
-  sequenceDate     String?
-  activePhoneKey   String?          @unique
-  orders           Order[]
-  reviewRequests   ReviewRequest[]
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
+  onTheWayAt        DateTime?
+  arrivedAt         DateTime?
+  seatedAt          DateTime?
+  servedAt          DateTime?
+  completedAt       DateTime?
+  cancelledAt       DateTime?
+  notes             String?
+  tableId           String?
+  table             Table?           @relation(fields: [tableId], references: [id])
+  sequenceDate      String?
+  activePhoneKey    String?          @unique
+  orders            Order[]
+  reviewRequests    ReviewRequest[]
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
 
   @@unique([queueId, sequenceDate, tokenNumber])
   @@index([queueId, status])
@@ -619,42 +653,52 @@ model Reservation {
 // ─── Orders ──────────────────────────────────────────────────────────────────
 
 model Order {
-  id                  String          @id @default(cuid())
+  id                  String               @id @default(cuid())
   businessId          String
-  business            Business        @relation(fields: [businessId], references: [id])
+  business            Business             @relation(fields: [businessId], references: [id])
   branchId            String?
-  branch              BusinessBranch? @relation(fields: [branchId], references: [id])
+  branch              BusinessBranch?      @relation(fields: [branchId], references: [id])
   tableId             String?
-  table               Table?          @relation(fields: [tableId], references: [id])
+  table               Table?               @relation(fields: [tableId], references: [id])
   queueTokenId        String?
-  queueToken          QueueToken?     @relation(fields: [queueTokenId], references: [id])
+  queueToken          QueueToken?          @relation(fields: [queueTokenId], references: [id])
   reservationId       String?
-  reservation         Reservation?    @relation(fields: [reservationId], references: [id])
+  reservation         Reservation?         @relation(fields: [reservationId], references: [id])
   customerId          String?
   customerName        String?
   customerPhone       String?
   source              OrderSource
-  status              OrderStatus     @default(PENDING)
+  serviceType         ServiceType          @default(DINE_IN)
+  status              OrderStatus          @default(PENDING)
   servedAt            DateTime?
+  discountKind        DiscountKind?
+  discountValue       Decimal?             @db.Decimal(10, 2)
+  discountReason      String?
+  cancelReason        String?
+  cancelledAt         DateTime?
+  createdByUserId     String?
+  deliveryAddress     String?
+  guestCount          Int?
   items               OrderItem[]
   payments            Payment[]
-  subtotal            Decimal         @db.Decimal(10, 2)
-  taxAmount           Decimal         @default(0) @db.Decimal(10, 2)
-  tipAmount           Decimal         @default(0) @db.Decimal(10, 2)
-  discountAmount      Decimal         @default(0) @db.Decimal(10, 2)
-  totalAmount         Decimal         @db.Decimal(10, 2)
+  subtotal            Decimal              @db.Decimal(10, 2)
+  taxAmount           Decimal              @default(0) @db.Decimal(10, 2)
+  tipAmount           Decimal              @default(0) @db.Decimal(10, 2)
+  discountAmount      Decimal              @default(0) @db.Decimal(10, 2)
+  totalAmount         Decimal              @db.Decimal(10, 2)
   specialInstructions String?
-  idempotencyKey      String?         @unique
+  idempotencyKey      String?              @unique
   externalOrderId     String?
   externalSource      String?
   couponRedemptions   CouponRedemption[]
   loyaltyTransactions LoyaltyTransaction[]
   reviewRequests      ReviewRequest[]
-  createdAt           DateTime        @default(now())
-  updatedAt           DateTime        @updatedAt
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
 
   @@index([businessId, status])
   @@index([businessId, createdAt])
+  @@index([tableId, status])
   @@index([externalOrderId, externalSource])
 }
 
@@ -671,6 +715,10 @@ model OrderItem {
   totalPrice  Decimal     @db.Decimal(10, 2)
   addons      Json?
   specialNote String?
+  taxRate     Decimal?    @db.Decimal(5, 2)
+  voidedAt    DateTime?
+  voidReason  String?
+  voidedBy    String?
   status      OrderStatus @default(PENDING)
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
@@ -693,6 +741,7 @@ model Payment {
   razorpayPaymentId String?
   razorpaySignature String?
   idempotencyKey    String        @unique @default(cuid())
+  receivedBy        String?
   refunds           Refund[]
   metadata          Json?
   paidAt            DateTime?
@@ -700,6 +749,8 @@ model Payment {
   updatedAt         DateTime      @updatedAt
 
   @@index([businessId])
+  @@index([orderId])
+  @@index([businessId, paidAt])
   @@index([razorpayOrderId])
 }
 
@@ -711,8 +762,12 @@ model Refund {
   reason           String?
   razorpayRefundId String?
   status           String   @default("PENDING")
+  createdBy        String?
+  idempotencyKey   String?  @unique
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+
+  @@index([paymentId])
 }
 
 // ─── Notifications ───────────────────────────────────────────────────────────
@@ -865,22 +920,22 @@ model ReviewRequest {
 }
 
 model Feedback {
-  id          String               @id @default(cuid())
-  businessId  String
-  business    Business             @relation(fields: [businessId], references: [id])
-  customerId  String?
-  orderId     String?
-  rating      Int
-  tags        String[]
-  comment     String?
-  wantsContact Boolean             @default(false)
-  status      FeedbackStatus       @default(NEW)
-  assignedTo  String?
-  resolvedAt  DateTime?
-  dedupeKey   String?              @unique
-  itemRatings FeedbackItemRating[]
-  createdAt   DateTime             @default(now())
-  updatedAt   DateTime             @updatedAt
+  id           String               @id @default(cuid())
+  businessId   String
+  business     Business             @relation(fields: [businessId], references: [id])
+  customerId   String?
+  orderId      String?
+  rating       Int
+  tags         String[]
+  comment      String?
+  wantsContact Boolean              @default(false)
+  status       FeedbackStatus       @default(NEW)
+  assignedTo   String?
+  resolvedAt   DateTime?
+  dedupeKey    String?              @unique
+  itemRatings  FeedbackItemRating[]
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
 
   @@index([businessId, status])
 }
@@ -972,9 +1027,9 @@ model LoyaltyTransaction {
   expiresAt DateTime?
   createdAt DateTime       @default(now())
 
-  @@index([accountId])
   @@unique([accountId, orderId, type])
   @@unique([accountId, sourceKey])
+  @@index([accountId])
 }
 
 // ─── Offers & Campaigns ──────────────────────────────────────────────────────
@@ -1027,37 +1082,37 @@ model Coupon {
 }
 
 model CouponRedemption {
-  id             String   @id @default(cuid())
+  id             String    @id @default(cuid())
   couponId       String
-  coupon         Coupon   @relation(fields: [couponId], references: [id])
+  coupon         Coupon    @relation(fields: [couponId], references: [id])
   orderId        String
-  order          Order    @relation(fields: [orderId], references: [id])
+  order          Order     @relation(fields: [orderId], references: [id])
   customerId     String?
-  discountAmount Decimal  @db.Decimal(10, 2)
-  idempotencyKey String   @unique @default(cuid())
+  discountAmount Decimal   @db.Decimal(10, 2)
+  idempotencyKey String    @unique @default(cuid())
   reversedAt     DateTime?
-  createdAt      DateTime @default(now())
+  createdAt      DateTime  @default(now())
 
   @@index([couponId])
   @@index([orderId])
 }
 
 model Campaign {
-  id           String              @id @default(cuid())
-  businessId   String
-  business     Business            @relation(fields: [businessId], references: [id])
-  name         String
-  status       CampaignStatus      @default(DRAFT)
-  channels     NotificationChannel[]
-  segment      String
-  templateKey  String?
-  body         String
-  scheduledAt  DateTime?
-  sentAt       DateTime?
+  id            String                @id @default(cuid())
+  businessId    String
+  business      Business              @relation(fields: [businessId], references: [id])
+  name          String
+  status        CampaignStatus        @default(DRAFT)
+  channels      NotificationChannel[]
+  segment       String
+  templateKey   String?
+  body          String
+  scheduledAt   DateTime?
+  sentAt        DateTime?
   estimatedCost Int?
-  recipients   CampaignRecipient[]
-  createdAt    DateTime            @default(now())
-  updatedAt    DateTime            @updatedAt
+  recipients    CampaignRecipient[]
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
 
   @@index([businessId])
 }
@@ -1107,15 +1162,15 @@ model SponsorCampaign {
 }
 
 model SponsorPlacement {
-  id               String               @id @default(cuid())
-  businessId       String
-  business         Business             @relation(fields: [businessId], references: [id])
+  id                String               @id @default(cuid())
+  businessId        String
+  business          Business             @relation(fields: [businessId], references: [id])
   sponsorCampaignId String?
-  slot             SponsorPlacementSlot
-  isEnabled        Boolean              @default(true)
-  revenueSharePct  Decimal              @default(50) @db.Decimal(5, 2)
-  createdAt        DateTime             @default(now())
-  updatedAt        DateTime             @updatedAt
+  slot              SponsorPlacementSlot
+  isEnabled         Boolean              @default(true)
+  revenueSharePct   Decimal              @default(50) @db.Decimal(5, 2)
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
 
   @@index([businessId])
 }
@@ -1148,4 +1203,115 @@ model SponsorPayout {
   updatedAt   DateTime @updatedAt
 
   @@index([sponsorId])
+}
+
+// ─── Inventory ───────────────────────────────────────────────────────────────
+// Stock is held in each item's base unit (g, ml, pcs ...). Recipes use the same unit.
+// currentStock is a cached balance. StockMovement is the append-only source of truth,
+// and every change to currentStock is written in the same transaction as its movement.
+
+model InventoryItem {
+  id           String              @id @default(cuid())
+  businessId   String
+  business     Business            @relation(fields: [businessId], references: [id])
+  name         String
+  sku          String?
+  unit         String
+  category     String?
+  currentStock Decimal             @default(0) @db.Decimal(14, 3)
+  reorderLevel Decimal?            @db.Decimal(14, 3)
+  costPerUnit  Decimal             @default(0) @db.Decimal(12, 4)
+  isActive     Boolean             @default(true)
+  movements    StockMovement[]
+  recipeLines  RecipeLine[]
+  poLines      PurchaseOrderLine[]
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@unique([businessId, name])
+  @@index([businessId, isActive])
+}
+
+model StockMovement {
+  id              String            @id @default(cuid())
+  businessId      String
+  business        Business          @relation(fields: [businessId], references: [id])
+  inventoryItemId String
+  inventoryItem   InventoryItem     @relation(fields: [inventoryItemId], references: [id])
+  type            StockMovementType
+  quantity        Decimal           @db.Decimal(14, 3)
+  unitCost        Decimal?          @db.Decimal(12, 4)
+  balanceAfter    Decimal           @db.Decimal(14, 3)
+  reason          String?
+  referenceType   String?
+  referenceId     String?
+  userId          String?
+  idempotencyKey  String?           @unique
+  createdAt       DateTime          @default(now())
+
+  @@index([businessId, createdAt])
+  @@index([inventoryItemId, createdAt])
+}
+
+model RecipeLine {
+  id              String        @id @default(cuid())
+  menuItemId      String
+  menuItem        MenuItem      @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  inventoryItemId String
+  inventoryItem   InventoryItem @relation(fields: [inventoryItemId], references: [id])
+  quantity        Decimal       @db.Decimal(14, 3)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@unique([menuItemId, inventoryItemId])
+  @@index([inventoryItemId])
+}
+
+model Supplier {
+  id             String          @id @default(cuid())
+  businessId     String
+  business       Business        @relation(fields: [businessId], references: [id])
+  name           String
+  phone          String?
+  email          String?
+  gstin          String?
+  notes          String?
+  isActive       Boolean         @default(true)
+  purchaseOrders PurchaseOrder[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([businessId])
+}
+
+model PurchaseOrder {
+  id         String              @id @default(cuid())
+  businessId String
+  business   Business            @relation(fields: [businessId], references: [id])
+  supplierId String?
+  supplier   Supplier?           @relation(fields: [supplierId], references: [id])
+  status     PurchaseOrderStatus @default(DRAFT)
+  reference  String?
+  notes      String?
+  totalCost  Decimal             @default(0) @db.Decimal(12, 2)
+  createdBy  String?
+  orderedAt  DateTime?
+  receivedAt DateTime?
+  lines      PurchaseOrderLine[]
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+
+  @@index([businessId, status])
+}
+
+model PurchaseOrderLine {
+  id              String        @id @default(cuid())
+  purchaseOrderId String
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  inventoryItemId String
+  inventoryItem   InventoryItem @relation(fields: [inventoryItemId], references: [id])
+  quantity        Decimal       @db.Decimal(14, 3)
+  unitCost        Decimal       @db.Decimal(12, 4)
+
+  @@index([purchaseOrderId])
 }

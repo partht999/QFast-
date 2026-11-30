@@ -2,6 +2,54 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * QFast design tokens.
+ * Neutrals are warm stone; the brand accent is a restrained saffron used for
+ * focus, selection and primary actions. Status colours carry meaning only
+ * (paid, due, late, low stock) and are never decorative.
+ * Spacing follows Tailwind's 4px scale. Radii: 6px controls, 10px panels.
+ */
+:root {
+  --bg: 250 250 249;
+  --surface: 255 255 255;
+  --surface-2: 245 245 244;
+  --line: 231 229 228;
+  --line-strong: 214 211 209;
+  --fg: 28 25 23;
+  --fg-muted: 87 83 78;
+  --fg-subtle: 120 113 108;
+  --accent: 234 88 12;
+  --accent-hover: 194 65 12;
+  --accent-soft: 255 247 237;
+  --accent-fg: 255 255 255;
+  --success: 21 128 61;
+  --success-soft: 240 253 244;
+  --warning: 180 83 9;
+  --warning-soft: 255 251 235;
+  --danger: 185 28 28;
+  --danger-soft: 254 242 242;
+  --info: 29 78 216;
+  --info-soft: 239 246 255;
+  --ring: 234 88 12;
+  --shadow-panel: 0 1px 2px rgb(28 25 23 / 0.04), 0 1px 1px rgb(28 25 23 / 0.03);
+  --shadow-overlay: 0 12px 32px -8px rgb(28 25 23 / 0.18), 0 2px 6px rgb(28 25 23 / 0.06);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid rgb(var(--ring));
+    outline-offset: 2px;
+  }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 .qr-print-sheet {
   display: none;
 }

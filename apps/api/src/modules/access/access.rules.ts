@@ -5,6 +5,10 @@ export const STAFF_ROLES = {
   manager: [UserRole.OWNER, UserRole.MANAGER],
   floor: [UserRole.OWNER, UserRole.MANAGER, UserRole.CASHIER, UserRole.WAITER],
   kitchen: [UserRole.OWNER, UserRole.MANAGER, UserRole.KITCHEN_STAFF, UserRole.CASHIER],
+  /** Take payments, apply discounts, void lines, cancel unpaid orders. */
+  cashier: [UserRole.OWNER, UserRole.MANAGER, UserRole.CASHIER],
+  /** Read stock levels and recipes. */
+  stockView: [UserRole.OWNER, UserRole.MANAGER, UserRole.KITCHEN_STAFF, UserRole.CASHIER],
 } as const;
 
 export function roleIsAllowed(role: UserRole, allowed: readonly UserRole[]) {

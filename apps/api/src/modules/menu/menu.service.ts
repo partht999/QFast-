@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { CreateMenuItemDto, UpdateMenuItemDto } from './dto/create-item.dto';
@@ -25,7 +25,7 @@ export class MenuService {
               orderBy: { sortOrder: 'asc' },
               include: {
                 items: {
-                  where: { isAvailable: true },
+                  where: { isAvailable: true, isArchived: false },
                   orderBy: { sortOrder: 'asc' },
                   include: {
                     variants: true,
@@ -57,6 +57,7 @@ export class MenuService {
           orderBy: { sortOrder: 'asc' },
           include: {
             items: {
+              where: { isArchived: false },
               orderBy: { sortOrder: 'asc' },
               include: { variants: true, addons: true },
             },
@@ -109,9 +110,16 @@ export class MenuService {
 
   async deleteCategory(id: string, userId: string) {
     await this.access.requireMenuCategory(userId, id, STAFF_ROLES.manager);
-    return this.prisma.menuCategory.delete({
-      where: { id },
-    });
+    const live = await this.prisma.menuItem.count({ where: { categoryId: id, isArchived: false } });
+    if (live > 0) {
+      throw new ConflictException('Move or delete the dishes in this category first.');
+    }
+    const archived = await this.prisma.menuItem.count({ where: { categoryId: id } });
+    if (archived > 0) {
+      // Archived dishes keep their sales history, so the category is hidden rather than removed.
+      return this.prisma.menuCategory.update({ where: { id }, data: { isActive: false } });
+    }
+    return this.prisma.menuCategory.delete({ where: { id } });
   }
 
   async createItem(dto: CreateMenuItemDto, userId: string) {
@@ -127,6 +135,7 @@ export class MenuService {
         imageUrl: dto.imageUrl,
         isVeg: dto.isVeg ?? true,
         prepTimeMinutes: dto.prepTimeMinutes || 15,
+        taxRate: dto.taxRate ?? 0,
       },
     });
   }
@@ -153,10 +162,39 @@ export class MenuService {
     });
   }
 
+  /**
+   * Dishes that appear on any bill are archived, not deleted: past bills, reports
+   * and refunds must still resolve the dish. Unsold dishes are removed outright.
+   */
   async deleteItem(id: string, userId: string) {
     await this.access.requireMenuItem(userId, id, STAFF_ROLES.manager);
-    return this.prisma.menuItem.delete({
-      where: { id },
+    const sold = await this.prisma.orderItem.count({ where: { menuItemId: id } });
+    if (sold > 0) {
+      return this.prisma.menuItem.update({
+        where: { id },
+        data: { isArchived: true, isAvailable: false },
+      });
+    }
+    await this.prisma.$transaction([
+      this.prisma.feedbackItemRating.deleteMany({ where: { menuItemId: id } }),
+      this.prisma.menuItem.delete({ where: { id } }),
+    ]);
+    return { id, deleted: true };
+  }
+
+  /** Menu for staff order entry (POS). Available to floor staff, not just managers. */
+  async getSellableMenu(businessId: string, userId: string) {
+    await this.access.requireStaff(userId, businessId, STAFF_ROLES.floor);
+    return this.prisma.menuCategory.findMany({
+      where: { isActive: true, menu: { businessId, isActive: true } },
+      orderBy: { sortOrder: 'asc' },
+      include: {
+        items: {
+          where: { isArchived: false },
+          orderBy: { sortOrder: 'asc' },
+          include: { variants: true, addons: true },
+        },
+      },
     });
   }
 }

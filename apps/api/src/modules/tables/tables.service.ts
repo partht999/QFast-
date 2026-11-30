@@ -46,7 +46,7 @@ export class TablesService {
   }
 
   async createTable(businessId: string, dto: CreateTableDto, userId: string) {
-    await this.access.requireStaff(userId, businessId, STAFF_ROLES.floor);
+    await this.access.requireStaff(userId, businessId, STAFF_ROLES.manager);
     const business = await this.prisma.business.findUnique({
       where: { id: businessId },
     });
@@ -74,7 +74,7 @@ export class TablesService {
   }
 
   async updateTable(id: string, dto: Partial<CreateTableDto>, userId: string) {
-    await this.access.requireTable(userId, id, STAFF_ROLES.floor);
+    await this.access.requireTable(userId, id, STAFF_ROLES.manager);
     const table = await this.prisma.table.findUnique({
       where: { id },
       include: { business: { select: { slug: true } }, qrCode: true },
@@ -99,7 +99,7 @@ export class TablesService {
   }
 
   async deleteTable(id: string, userId: string) {
-    await this.access.requireTable(userId, id, STAFF_ROLES.floor);
+    await this.access.requireTable(userId, id, STAFF_ROLES.manager);
     return this.prisma.table.update({
       where: { id },
       data: { isActive: false },

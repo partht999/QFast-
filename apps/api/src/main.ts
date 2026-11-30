@@ -1,34 +1,21 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import * as cookieParser from 'cookie-parser';
 import { json, urlencoded } from 'express';
 import helmet from 'helmet';
+import { allowedOrigins, originIsAllowed } from './common/cors';
 
 async function bootstrap() {
+  const logger = new Logger('Bootstrap');
   const app = await NestFactory.create(AppModule, { bodyParser: false });
   app.use(json({ limit: '2mb' }));
   app.use(urlencoded({ extended: true, limit: '2mb' }));
 
-  // Fail-safe CORS headers middleware for all responses (including exceptions/errors)
-  app.use((req: any, res: any, next: any) => {
-    const origin = req.headers.origin;
-    if (origin) {
-      res.setHeader('Access-Control-Allow-Origin', origin);
-      res.setHeader('Access-Control-Allow-Credentials', 'true');
-      res.setHeader('Access-Control-Allow-Methods', 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS');
-      res.setHeader(
-        'Access-Control-Allow-Headers',
-        'Origin, X-Requested-With, Content-Type, Accept, Authorization, Range',
-      );
-      res.setHeader('Access-Control-Expose-Headers', 'Content-Range, X-Total-Count');
-    }
-    if (req.method === 'OPTIONS') {
-      return res.sendStatus(204);
-    }
-    next();
-  });
+  // Behind Render/NGINX the client IP arrives in X-Forwarded-For; the rate limiter needs it.
+  const expressApp = app.getHttpAdapter().getInstance();
+  if (process.env.TRUST_PROXY !== 'false') expressApp.set('trust proxy', 1);
 
   app.use(
     helmet({
@@ -37,25 +24,17 @@ async function bootstrap() {
     }),
   );
   app.use(cookieParser());
+
+  const origins = allowedOrigins();
   app.enableCors({
-    origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps, curl, or server-to-server)
-      if (!origin) return callback(null, true);
-      return callback(null, true);
-    },
+    origin: (origin, callback) => callback(null, originIsAllowed(origin, origins)),
     credentials: true,
     methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
-    allowedHeaders: [
-      'Origin',
-      'X-Requested-With',
-      'Content-Type',
-      'Accept',
-      'Authorization',
-      'Range',
-    ],
+    allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization', 'Idempotency-Key'],
     exposedHeaders: ['Content-Range', 'X-Total-Count'],
-    preflightContinue: false,
     optionsSuccessStatus: 204,
+    // Authorization headers force a preflight on every call; let browsers cache it.
+    maxAge: 600,
   });
 
   app.useGlobalPipes(
@@ -67,19 +46,22 @@ async function bootstrap() {
   );
 
   app.setGlobalPrefix('api/v1');
+  app.enableShutdownHooks();
 
-  const config = new DocumentBuilder()
-    .setTitle('Qfast Platform API')
-    .setDescription('Multi-tenant SaaS API for smart restaurant operations')
-    .setVersion('2.0')
-    .addBearerAuth()
-    .build();
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api/docs', app, document);
+  const docsEnabled = process.env.NODE_ENV !== 'production' || process.env.ENABLE_API_DOCS === 'true';
+  if (docsEnabled) {
+    const config = new DocumentBuilder()
+      .setTitle('QFast Platform API')
+      .setDescription('Restaurant operations API: POS, kitchen, tables, menu, inventory, queue and growth tools')
+      .setVersion('3.0')
+      .addBearerAuth()
+      .build();
+    SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, config));
+  }
 
   const port = process.env.PORT || 3001;
   await app.listen(port, '0.0.0.0');
-  console.log(`🚀 Qfast API listening on http://localhost:${port}/api/v1`);
-  console.log(`📚 Swagger docs available at http://localhost:${port}/api/docs`);
+  logger.log(`QFast API listening on :${port}/api/v1 (CORS: ${origins.join(', ') || 'none'})`);
+  if (docsEnabled) logger.log(`API docs at :${port}/api/docs`);
 }
 bootstrap();

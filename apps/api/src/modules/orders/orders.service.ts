@@ -16,6 +16,10 @@ import { orderTotals, priceCatalogLine, PricedLine, roundMoney } from './pricing
 import { reconcilePayments } from './payment-ledger';
 import { parsePartnerOrder, partnerPayloadForStorage, secretsEqual } from './partner-webhook';
 import { tableSessionDecision } from './table-session';
+import { computeBill, legacyTaxRate } from './bill';
+import { kitchenTransitionError } from './order-state';
+import { InventoryService } from '../inventory/inventory.service';
+import { maskPhone } from '../../common/phone';
 
 @Injectable()
 export class OrdersService {
@@ -32,6 +36,7 @@ export class OrdersService {
     private events: EventsGateway,
     private loyalty: LoyaltyService,
     private access: AccessService,
+    private inventory: InventoryService,
   ) {}
 
   async createPublicOrder(dto: CreateOrderDto) {
@@ -226,7 +231,19 @@ export class OrdersService {
     const loyalty = order.customerPhone
       ? await this.loyalty.getCustomerBalance(order.business.slug, order.customerPhone)
       : null;
-    return { ...order, loyalty };
+    // The order id is the guest's only credential, so the response must not reveal
+    // the full phone number to whoever holds the link.
+    const queueToken = order.queueToken
+      ? { ...order.queueToken, customerPhone: maskPhone(order.queueToken.customerPhone), guestSecretHash: undefined }
+      : null;
+    return {
+      ...order,
+      customerPhone: maskPhone(order.customerPhone),
+      createdByUserId: undefined,
+      queueToken,
+      items: order.items.filter((item) => !item.voidedAt),
+      loyalty,
+    };
   }
 
   async getActiveOrders(businessId: string, userId: string) {
@@ -283,10 +300,15 @@ export class OrdersService {
 
   async updateOrderStatus(orderId: string, status: OrderStatus, userId: string) {
     await this.access.requireOrder(userId, orderId, STAFF_ROLES.kitchen);
-    if (status === OrderStatus.COMPLETED) {
-      throw new ConflictException('The front desk closes the bill. The kitchen stops at served.');
+    const current = await this.prisma.order.findUnique({ where: { id: orderId }, select: { status: true } });
+    if (!current) throw new NotFoundException('Order not found');
+    const problem = kitchenTransitionError(current.status, status);
+    if (problem) throw new ConflictException(problem);
+    if (status === OrderStatus.REJECTED) {
+      const paid = await this.prisma.payment.count({ where: { orderId, status: { not: PaymentStatus.PENDING } } });
+      if (paid) throw new ConflictException('This order has a payment. Cancel it from the bill and refund instead.');
     }
-    return this.applyOrderStatus(orderId, status);
+    return this.applyOrderStatus(orderId, status, userId);
   }
 
   async markServed(orderId: string, userId: string) {
@@ -322,10 +344,10 @@ export class OrdersService {
 
   async closeBill(orderId: string, userId: string) {
     await this.access.requireOrder(userId, orderId, STAFF_ROLES.floor);
-    return this.applyOrderStatus(orderId, OrderStatus.COMPLETED);
+    return this.applyOrderStatus(orderId, OrderStatus.COMPLETED, userId);
   }
 
-  private async applyOrderStatus(orderId: string, status: OrderStatus) {
+  private async applyOrderStatus(orderId: string, status: OrderStatus, userId?: string) {
     const current = await this.prisma.order.findUnique({
       where: { id: orderId },
       include: { queueToken: { select: { status: true, tokenNumber: true } } },
@@ -378,6 +400,14 @@ export class OrdersService {
         },
         include: { table: true, items: { include: { menuItem: true } } },
       });
+      if (status === OrderStatus.REJECTED) {
+        await tx.payment.deleteMany({ where: { orderId, status: { in: ['PENDING', 'FAILED'] }, refunds: { none: {} } } });
+      }
+      if (status === OrderStatus.COMPLETED) {
+        // Recipe-based stock deduction happens at sale completion, in the same
+        // transaction, keyed per order line so a retry cannot deduct twice.
+        await this.inventory.consumeForOrder(tx, fresh.businessId, fresh.id, userId);
+      }
       if (status === OrderStatus.COMPLETED && fresh.customerPhone) {
         await this.loyalty.applyCompletion(tx, {
           businessId: fresh.businessId,
@@ -681,11 +711,15 @@ export class OrdersService {
     return outcome.order;
   }
 
-  private async pricedLines(businessId: string, items: CreateOrderDto['items']) {
+  /** Prices come from the database. Any client-sent price is ignored. */
+  async pricedLines(
+    businessId: string,
+    items: Array<{ menuItemId: string; quantity: number; variantId?: string; addonIds?: string[]; specialNote?: string }>,
+  ) {
     const lines: PricedLine[] = [];
     for (const item of items) {
       const menuItem = await this.prisma.menuItem.findFirst({
-        where: { id: item.menuItemId, isAvailable: true, category: { menu: { businessId } } },
+        where: { id: item.menuItemId, isAvailable: true, isArchived: false, category: { menu: { businessId } } },
         include: { variants: true, addons: true },
       });
       if (!menuItem) throw new BadRequestException('One of those dishes is no longer available.');
@@ -733,7 +767,7 @@ export class OrdersService {
     }
   }
 
-  private itemData(line: PricedLine, status: OrderStatus) {
+  itemData(line: PricedLine, status: OrderStatus) {
     return {
       menuItemId: line.menuItemId,
       variantId: line.variantId,
@@ -743,6 +777,7 @@ export class OrdersService {
       totalPrice: new Prisma.Decimal(line.totalPrice),
       addons: line.snapshot as unknown as Prisma.InputJsonValue,
       specialNote: line.specialNote,
+      taxRate: new Prisma.Decimal(line.taxRate),
       status,
     };
   }
@@ -785,32 +820,71 @@ export class OrdersService {
       throw new ConflictException('This bill is already closed.');
     }
     const called = tokenStatus === 'CALLED' || tokenStatus === 'SEATED';
-    const totals = this.totalsFor(lines, tipAmount, {
-      subtotal: Number(open.subtotal),
-      tax: Number(open.taxAmount),
-      tip: Number(open.tipAmount),
-    });
     let status = open.status;
     if (!called) status = OrderStatus.PENDING;
     else if (status === OrderStatus.READY) status = OrderStatus.PREPARING;
 
-    const order = await tx.order.update({
+    await tx.order.update({
       where: { id: orderId },
       data: {
         tableId: tableId || open.tableId,
         status,
-        subtotal: new Prisma.Decimal(totals.subtotal),
-        taxAmount: new Prisma.Decimal(totals.taxAmount),
-        tipAmount: new Prisma.Decimal(totals.tipAmount),
-        totalAmount: new Prisma.Decimal(totals.totalAmount),
+        servedAt: null,
         items: { create: lines.map((line) => this.itemData(line, status)) },
       },
-      include: this.orderInclude,
     });
+    // Totals are recomputed from all live lines so an existing discount or void stays correct.
+    const order = await this.recomputeTotals(tx, orderId, Number(open.tipAmount) + Number(tipAmount || 0));
     await this.applyPaymentPlan(tx, order, counterMethod(order.payments[0]?.method), false);
     const reopened = await tx.order.findUnique({ where: { id: orderId }, include: this.orderInclude });
     if (!reopened) throw new NotFoundException('Order not found');
     return reopened;
+  }
+
+  /**
+   * Recompute an order's money columns from its live (non-voided) lines,
+   * its discount rule and its tip. After creation, this is the only place
+   * order totals are written.
+   */
+  async recomputeTotals(tx: Prisma.TransactionClient, orderId: string, tip?: number) {
+    const order = await tx.order.findUnique({ where: { id: orderId }, include: { items: true } });
+    if (!order) throw new NotFoundException('Order not found');
+    let bill;
+    try {
+      bill = computeBill({
+        lines: order.items.map((item) => ({
+          totalPrice: Number(item.totalPrice),
+          taxRate: item.taxRate === null ? null : Number(item.taxRate),
+          voided: Boolean(item.voidedAt),
+        })),
+        discount:
+          order.discountKind && order.discountValue
+            ? { kind: order.discountKind, value: Number(order.discountValue) }
+            : null,
+        tip: tip ?? Number(order.tipAmount),
+        fallbackTaxRate: legacyTaxRate(Number(order.subtotal) - Number(order.discountAmount), Number(order.taxAmount)),
+      });
+    } catch (error) {
+      throw new BadRequestException(error instanceof Error ? error.message : 'The bill could not be calculated.');
+    }
+    return tx.order.update({
+      where: { id: orderId },
+      data: {
+        subtotal: new Prisma.Decimal(bill.subtotal),
+        discountAmount: new Prisma.Decimal(bill.discountAmount),
+        taxAmount: new Prisma.Decimal(bill.taxAmount),
+        tipAmount: new Prisma.Decimal(bill.tipAmount),
+        totalAmount: new Prisma.Decimal(bill.totalAmount),
+      },
+      include: this.orderInclude,
+    });
+  }
+
+  /** Re-align the pending "amount due" row after totals or confirmed payments change. */
+  async syncPendingPayment(tx: Prisma.TransactionClient, orderId: string) {
+    const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { payments: true } });
+    const pending = order.payments.find((payment) => payment.status === 'PENDING' || payment.status === 'FAILED');
+    await this.applyPaymentPlan(tx, order, counterMethod(pending?.method), false);
   }
 
   private async applyPaymentPlan(

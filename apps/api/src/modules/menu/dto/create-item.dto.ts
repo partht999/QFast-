@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, IsNumber, IsBoolean, IsIn, Min } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsNumber, IsBoolean, IsIn, Min, Max } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateMenuItemDto {
@@ -41,6 +41,13 @@ export class CreateMenuItemDto {
   @IsNumber()
   @IsOptional()
   prepTimeMinutes?: number;
+
+  @ApiProperty({ required: false, example: 5, description: 'GST or other tax percentage charged on this dish' })
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(40)
+  @IsOptional()
+  taxRate?: number;
 
   @ApiProperty({ example: 'https://images.unsplash.com/...', required: false })
   @IsString()
@@ -88,6 +95,13 @@ export class UpdateMenuItemDto {
   @IsNumber()
   @IsOptional()
   prepTimeMinutes?: number;
+
+  @ApiProperty({ required: false, example: 5, description: 'GST or other tax percentage charged on this dish' })
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(40)
+  @IsOptional()
+  taxRate?: number;
 
   @ApiProperty({ required: false })
   @IsString()

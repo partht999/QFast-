@@ -5,7 +5,9 @@
     "dev": "nest start --watch",
     "build": "nest build",
     "start": "node dist/main",
-    "test": "ts-node --transpile-only src/modules/analytics/analytics.metrics.test.ts && ts-node --transpile-only src/modules/access/access.rules.test.ts && ts-node --transpile-only src/integrity.test.ts"
+    "test": "ts-node --transpile-only src/modules/analytics/analytics.metrics.test.ts && ts-node --transpile-only src/modules/access/access.rules.test.ts && ts-node --transpile-only src/integrity.test.ts && ts-node --transpile-only src/modules/orders/bill.test.ts",
+    "test:integration": "ts-node --transpile-only src/test/workflows.int.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@nestjs/common": "^10.3.8",

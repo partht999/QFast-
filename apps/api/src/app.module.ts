@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
@@ -15,6 +16,9 @@ import { ReviewsModule } from './modules/reviews/reviews.module';
 import { LoyaltyModule } from './modules/loyalty/loyalty.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { AccessModule } from './modules/access/access.module';
+import { HealthModule } from './modules/health/health.module';
+import { InventoryModule } from './modules/inventory/inventory.module';
+import { AuditModule } from './modules/audit/audit.module';
 
 @Module({
   imports: [
@@ -22,7 +26,10 @@ import { AccessModule } from './modules/access/access.module';
       isGlobal: true,
       envFilePath: ['.env', '../.env', '../../.env'],
     }),
-    ThrottlerModule.forRoot([{ ttl: 60000, limit: 120 }]),
+    // Generous default: a restaurant's tablets usually share one public IP.
+    ThrottlerModule.forRoot([{ ttl: 60000, limit: Number(process.env.THROTTLE_LIMIT_PER_MINUTE || 600) }]),
+    HealthModule,
+    AuditModule,
     PrismaModule,
     AccessModule,
     EventsModule,
@@ -37,6 +44,8 @@ import { AccessModule } from './modules/access/access.module';
     ReviewsModule,
     LoyaltyModule,
     AnalyticsModule,
+    InventoryModule,
   ],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

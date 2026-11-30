@@ -34,6 +34,14 @@ export class MenuController {
     return this.menuService.getBusinessMenu(businessId, req.user.sub);
   }
 
+  @Get(':businessId/sellable')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Active categories and dishes for staff order entry (POS)' })
+  async getSellableMenu(@Param('businessId') businessId: string, @Req() req: any) {
+    return this.menuService.getSellableMenu(businessId, req.user.sub);
+  }
+
   @Post(':businessId/categories')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()

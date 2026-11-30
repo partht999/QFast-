@@ -16,6 +16,7 @@ export type PricedLine = {
   addonsTotal: number;
   totalPrice: number;
   taxAmount: number;
+  taxRate: number;
   specialNote?: string;
   snapshot: PriceSnapshot;
 };
@@ -68,6 +69,7 @@ export function priceCatalogLine(
     addonsTotal: roundMoney(addonUnit * request.quantity),
     totalPrice: net,
     taxAmount,
+    taxRate: catalog.taxRate,
     specialNote: request.specialNote,
     snapshot: { variant, selections },
   };

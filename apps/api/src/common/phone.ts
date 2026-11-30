@@ -67,3 +67,12 @@ export function duplicatePhoneGroups(customers: PhoneRow[]) {
     .filter(([, rows]) => rows.length > 1)
     .map(([phone, rows]) => ({ phone, rows }));
 }
+
+/** "+919876543210" -> "+91******3210". Keeps enough for a guest to recognise their own number. */
+export function maskPhone(phone: string | null | undefined): string | null {
+  if (!phone) return null;
+  const digits = phone.replace(/\D/g, '');
+  if (digits.length < 6) return '****';
+  const prefix = phone.startsWith('+') ? `+${digits.slice(0, Math.max(0, digits.length - 10))}` : '';
+  return `${prefix}******${digits.slice(-4)}`;
+}
