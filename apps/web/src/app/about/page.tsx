@@ -64,7 +64,7 @@ export default function AboutPage() {
         <div className="border-t border-slate-200 pt-16 text-center">
           <h2 className="text-3xl font-semibold text-slate-900">Built for businesses of all sizes</h2>
           <p className="mt-3 text-sm text-slate-600 max-w-xl mx-auto">
-            From single-doctor clinics and neighbourhood cafes to national retail networks, Qfast scales seamlessly to deliver a world-class customer arrival experience.
+            From a twelve-seat café to a busy dining room, QFast is built for the people who run service: the host, the cashier, the kitchen and the owner.
           </p>
           <div className="mt-8">
             <Link

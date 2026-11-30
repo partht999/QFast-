@@ -6,6 +6,15 @@ const nextConfig = {
   images: {
     remotePatterns: [{ protocol: 'https', hostname: '**' }],
   },
+  // QFast markets to restaurants only. Non-restaurant industry pages point to the restaurant page.
+  // (Existing non-restaurant businesses keep their guest pages under /c and /b.)
+  async redirects() {
+    return ['/clinics', '/salons', '/diagnostics', '/service-centres', '/industries', '/for-business'].map((source) => ({
+      source,
+      destination: '/restaurants',
+      permanent: false,
+    }));
+  },
   async rewrites() {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
     return [

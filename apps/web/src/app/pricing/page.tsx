@@ -25,7 +25,7 @@ const pricingTiers = [
   {
     name: 'Advanced',
     price: 'From ₹1,499 / mo',
-    subtitle: 'For restaurants, clinics, and service desks that need the full stack',
+    subtitle: 'For restaurants and cafés that want the full stack',
     tag: 'Includes full product',
     features: ['Table ordering tools', 'Bills and loyalty', 'Kitchen or desk workflows', 'Priority support'],
     cta: 'Get started',

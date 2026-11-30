@@ -26,14 +26,14 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: 'Qfast — Queues, table ordering, and stamp cards',
-    template: '%s | Qfast',
+    default: 'QFast — The restaurant operating system',
+    template: '%s | QFast',
   },
   description:
-    'Qfast gives restaurants, cafes, salons, clinics, labs, and service desks a live queue. Guests join from a QR code. Restaurants can also take table orders, print a bill, and collect stamps.',
+    'Billing, kitchen display, tables, QR ordering, waitlist and inventory for restaurants and cafés. Runs in the browser on the devices you already have.',
   openGraph: {
-    title: 'Qfast — The wait should be obvious',
-    description: 'A live queue for service businesses, with table ordering, bills, and stamp cards for restaurants and cafes.',
+    title: 'QFast — Run the whole restaurant from one screen',
+    description: 'Point of sale, kitchen display, QR ordering, waitlist and stock for restaurants and cafés.',
     type: 'website',
   },
 };

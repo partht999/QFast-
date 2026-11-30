@@ -59,7 +59,7 @@ export default function FeaturesPage() {
             Everything you need for seamless customer flow
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-ink-600">
-            Live queues, QR check-in, and a staff board for clinics, salons, labs, service centres, and restaurants.
+            Billing, kitchen display, tables, QR ordering, waitlist and stock — everything a restaurant runs on, in one place.
           </p>
         </div>
       </section>

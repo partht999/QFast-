@@ -6,10 +6,9 @@ import { ArrowRight, Menu, X } from 'lucide-react';
 import { BrandMark } from './brand-mark';
 
 const links = [
+  { label: 'Product', href: '/#tour' },
+  { label: 'For guests', href: '/#guests' },
   { label: 'How it works', href: '/#how-it-works' },
-  { label: 'For business', href: '/for-business' },
-  { label: 'Industries', href: '/industries' },
-  { label: 'Features', href: '/features' },
   { label: 'Pricing', href: '/pricing' },
   { label: 'About', href: '/about' },
 ];

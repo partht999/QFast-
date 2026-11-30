@@ -109,8 +109,8 @@ export function IndustryLandingPage({ type }: { type: string }) {
                   This industry is not open for signup yet
                 </span>
               )}
-              <Link href="/industries" className="inline-flex items-center rounded-xl border border-ink-300 px-5 py-3.5 text-sm font-bold text-ink-900 hover:bg-white">
-                Explore industries
+              <Link href="/#tour" className="inline-flex items-center rounded-xl border border-ink-300 px-5 py-3.5 text-sm font-bold text-ink-900 hover:bg-white">
+                See the product
               </Link>
             </div>
           </div>

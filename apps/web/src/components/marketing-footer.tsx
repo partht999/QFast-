@@ -1,61 +1,70 @@
 import Link from 'next/link';
 import { BrandMark } from './brand-mark';
 
-const industryLinks = [
-  ['Restaurants', '/restaurants'],
-  ['Cafes', '/cafes'],
-  ['Clinics', '/clinics'],
-  ['Salons', '/salons'],
-  ['Diagnostics', '/diagnostics'],
-  ['Service centres', '/service-centres'],
+const columns: Array<{ title: string; links: Array<[string, string]> }> = [
+  {
+    title: 'Product',
+    links: [
+      ['Point of sale', '/#tour'],
+      ['Kitchen display', '/#tour'],
+      ['QR ordering', '/#guests'],
+      ['Waitlist', '/#guests'],
+      ['Inventory', '/#tour'],
+      ['Pricing', '/pricing'],
+    ],
+  },
+  {
+    title: 'Restaurants',
+    links: [
+      ['Casual dining', '/restaurants'],
+      ['Cafés', '/cafes'],
+      ['Quick service', '/restaurants'],
+      ['Features', '/features'],
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      ['About', '/about'],
+      ['Contact & support', '/contact'],
+      ['Log in', '/auth/login'],
+    ],
+  },
 ];
 
 export function MarketingFooter() {
   const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'support@qfast.in';
 
   return (
-    <footer className="border-t border-slate-200 bg-slate-50 px-5 py-12 sm:px-8">
-      <div className="mx-auto grid max-w-7xl gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer className="border-t border-ink-200 bg-ink-50 px-5 pb-10 pt-16 sm:px-8">
+      <div className="mx-auto grid max-w-7xl gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div>
           <BrandMark href="/" />
-          <p className="mt-3 max-w-xs text-sm leading-6 text-slate-600">
-            Live queues for clinics, salons, labs, service centres, and restaurants.
-            Customers join in the browser, and your team runs the flow from one calm board.
+          <p className="mt-4 max-w-xs text-sm leading-6 text-ink-600">
+            The restaurant operating system for India: billing, kitchen, tables, QR ordering, waitlist and stock in one place.
           </p>
-          <Link href="/contact" className="mt-5 inline-flex text-sm font-semibold text-orange-600 hover:text-orange-700">
-            Book a demo →
-          </Link>
+          <a href={`mailto:${supportEmail}`} className="mt-5 inline-flex text-sm font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900">
+            {supportEmail}
+          </a>
         </div>
-        <div>
-          <h2 className="text-xs font-medium text-slate-900">Product</h2>
-          <ul className="mt-4 space-y-3 text-sm text-slate-600">
-            <li><Link href="/#how-it-works" className="hover:text-orange-600">How it works</Link></li>
-            <li><Link href="/for-business" className="hover:text-orange-600">For business</Link></li>
-            <li><Link href="/features" className="hover:text-orange-600">Features</Link></li>
-            <li><Link href="/pricing" className="hover:text-orange-600">Pricing</Link></li>
-            <li><Link href="/auth/login" className="hover:text-orange-600">Log in</Link></li>
-          </ul>
-        </div>
-        <div>
-          <h2 className="text-xs font-medium text-slate-900">Industries</h2>
-          <ul className="mt-4 space-y-3 text-sm text-slate-600">
-            {industryLinks.map(([label, href]) => (
-              <li key={href}><Link href={href} className="hover:text-orange-600">{label}</Link></li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h2 className="text-xs font-medium text-slate-900">Qfast</h2>
-          <ul className="mt-4 space-y-3 text-sm text-slate-600">
-            <li><Link href="/about" className="hover:text-orange-600">About</Link></li>
-            <li><Link href="/contact" className="hover:text-orange-600">Contact & support</Link></li>
-            <li><a href={`mailto:${supportEmail}`} className="hover:text-orange-600">{supportEmail}</a></li>
-          </ul>
-        </div>
+        {columns.map((column) => (
+          <div key={column.title}>
+            <h2 className="text-sm font-medium text-ink-900">{column.title}</h2>
+            <ul className="mt-4 space-y-2.5 text-sm text-ink-600">
+              {column.links.map(([label, href]) => (
+                <li key={label}>
+                  <Link href={href} className="hover:text-ink-900">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
-      <div className="mx-auto mt-10 flex max-w-7xl flex-col gap-3 border-t border-slate-200 pt-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-        <p>© {new Date().getFullYear()} Qfast</p>
-        <p>Built to make customer flow clearer.</p>
+      <div className="mx-auto mt-14 flex max-w-7xl flex-col gap-3 border-t border-ink-200 pt-6 text-xs text-ink-500 sm:flex-row sm:items-center sm:justify-between">
+        <p>© {new Date().getFullYear()} QFast</p>
+        <p>Made for the people who run the pass on a Saturday night.</p>
       </div>
     </footer>
   );
