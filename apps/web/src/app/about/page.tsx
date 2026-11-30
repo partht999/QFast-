@@ -5,17 +5,17 @@ import { MarketingFooter } from '@/components/marketing-footer';
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-white text-slate-950">
+    <main className="min-h-screen bg-ink-50 text-ink-900">
       <MarketingHeader />
-      <section className="bg-slate-950 py-20 text-white sm:py-28">
+      <section className="border-b border-ink-200 bg-ink-50 py-20 text-ink-900 sm:py-28">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 text-center">
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-widest text-orange-300">
+          <p className="inline-flex items-center gap-2 rounded-full text-sm font-medium text-ember-600">
             Our Mission
           </p>
-          <h1 className="mt-6 text-4xl font-black tracking-tight sm:text-6xl">
+          <h1 className="mt-6 text-4xl font-semibold tracking-tight sm:text-6xl">
             Building the world&apos;s clearest customer flow
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-slate-300">
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-ink-600">
             We believe waiting shouldn&apos;t feel like a mystery. Qfast was founded to replace crowded waiting rooms, paper tickets, and shouting names with elegant, digital clarity.
           </p>
         </div>
@@ -24,8 +24,8 @@ export default function AboutPage() {
       <section className="mx-auto max-w-5xl px-5 py-20 sm:px-8 space-y-16">
         <div className="grid gap-8 md:grid-cols-2 items-center">
           <div>
-            <span className="text-xs font-black uppercase tracking-wider text-orange-600">The Problem</span>
-            <h2 className="mt-2 text-3xl font-black text-slate-900">Uncertainty is the enemy of hospitality & care</h2>
+            <span className="text-xs font-medium text-orange-600">The Problem</span>
+            <h2 className="mt-2 text-3xl font-semibold text-slate-900">Uncertainty is the enemy of hospitality & care</h2>
             <p className="mt-4 text-sm leading-7 text-slate-600">
               Whether visiting a healthcare clinic, enjoying dinner at a popular restaurant, or getting a quick haircut, waiting blindly breeds frustration. Businesses struggle to balance walk-in traffic with staff capacity, leading to lost revenue and stressed teams.
             </p>
@@ -62,7 +62,7 @@ export default function AboutPage() {
         </div>
 
         <div className="border-t border-slate-200 pt-16 text-center">
-          <h2 className="text-3xl font-black text-slate-900">Built for businesses of all sizes</h2>
+          <h2 className="text-3xl font-semibold text-slate-900">Built for businesses of all sizes</h2>
           <p className="mt-3 text-sm text-slate-600 max-w-xl mx-auto">
             From single-doctor clinics and neighbourhood cafes to national retail networks, Qfast scales seamlessly to deliver a world-class customer arrival experience.
           </p>

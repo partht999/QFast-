@@ -2,19 +2,21 @@ import Link from 'next/link';
 import {
   ArrowRight,
   Bell,
+  Boxes,
+  ChefHat,
   ClipboardList,
-  Clock3,
+  Coffee,
   QrCode,
+  Receipt,
   Scissors,
   Stethoscope,
   Store,
-  Coffee,
-  Ticket,
-  Users,
+  Ticket as TicketIcon,
   Wrench,
 } from 'lucide-react';
 import { MarketingFooter } from '@/components/marketing-footer';
 import { MarketingHeader } from '@/components/marketing-header';
+import { Ticket } from '@/components/ticket';
 
 const problems = [
   {
@@ -27,7 +29,7 @@ const problems = [
   },
   {
     title: 'One busy hour sets the tone for the whole day',
-    detail: 'Clinics, salons, labs, service desks, and restaurants lose the same thing: time, calm, and customers who would have stayed if the wait was clear.',
+    detail: 'Clinics, salons, labs, service desks and restaurants lose the same thing: time, calm, and customers who would have stayed if the wait was clear.',
   },
 ];
 
@@ -35,216 +37,227 @@ const steps = [
   {
     icon: QrCode,
     title: 'Put a QR at the entrance',
-    detail: 'Customers join from the browser. There is no app to install and no public directory of every business on Qfast.',
+    detail: 'Customers join from the browser. There is no app to install and no public directory of every business on QFast.',
   },
   {
-    icon: Ticket,
+    icon: TicketIcon,
     title: 'They keep their place in line',
     detail: 'Each person sees their token and where they stand. Your team sees the same line, in the order people joined.',
   },
   {
     icon: Bell,
     title: 'Call the next person',
-    detail: 'One tap on the staff board calls, recalls, or completes the visit. The customer is notified on the page they already have open.',
+    detail: 'One tap on the staff board calls, recalls or completes the visit. The customer is told on the page they already have open.',
   },
 ];
 
-const outcomes = [
-  { icon: Users, title: 'For the people waiting', detail: 'They can step away from the door without losing their turn.' },
-  { icon: ClipboardList, title: 'For the counter', detail: 'Walk-ins and remote joins sit in one list. The next name is never a guess.' },
-  { icon: Clock3, title: 'For the business', detail: 'A clearer wait means fewer walkaways and a team that spends the rush serving, not managing a crowd.' },
-];
-
-const stats = [
-  { value: '30 days', label: 'full product trial' },
-  { value: '1 QR', label: 'all guest journeys start here' },
-  { value: '100%', label: 'browser-based, no app install' },
+const restaurantTools = [
+  { icon: Receipt, title: 'Counter and table billing', detail: 'Take orders at the counter or the table, split a bill across cash, UPI and card, and print the receipt.' },
+  { icon: ChefHat, title: 'Kitchen screen', detail: 'Tickets arrive the moment they are sent, with notes, timers and a clear ready column.' },
+  { icon: Boxes, title: 'Stock that follows sales', detail: 'Recipes deduct ingredients when a bill closes. Purchases, wastage and counts keep the numbers honest.' },
 ];
 
 const industries = [
+  { icon: Store, label: 'Restaurants', href: '/restaurants', detail: 'The waitlist, plus table ordering, billing, kitchen and stock.' },
+  { icon: Coffee, label: 'Cafes', href: '/cafes', detail: 'The same queue and table QR, sized for a counter that turns over fast.' },
   { icon: Stethoscope, label: 'Clinics', href: '/clinics', detail: 'One live queue. A completed visit asks for a Google review.' },
   { icon: Scissors, label: 'Salons', href: '/salons', detail: 'One walk-in queue, in arrival order.' },
   { icon: ClipboardList, label: 'Diagnostics', href: '/diagnostics', detail: 'One queue for collection and imaging.' },
   { icon: Wrench, label: 'Service centres', href: '/service-centres', detail: 'One queue for the counter.' },
-  { icon: Store, label: 'Restaurants', href: '/restaurants', detail: 'The waitlist, plus table ordering, bills, and stamp cards.' },
-  { icon: Coffee, label: 'Cafes', href: '/cafes', detail: 'The same queue and table QR, sized for a counter that turns over fast.' },
 ];
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-white text-slate-950">
+    <div className="min-h-screen bg-ink-50 text-ink-900">
       <MarketingHeader />
 
-      <section className="relative overflow-hidden bg-slate-950 text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_20%,rgba(249,115,22,0.22),transparent_46%)]" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[1.05fr_0.95fr]">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-orange-300">
-              For clinics, salons, labs, service desks, and restaurants
-            </p>
-            <h1 className="mt-6 max-w-3xl text-5xl font-black leading-[1.05] tracking-tight sm:text-6xl">
-              The wait should be obvious.
-              <span className="mt-2 block bg-gradient-to-r from-orange-300 to-amber-400 bg-clip-text text-transparent">
-                The crowd should not be.
-              </span>
+      <main>
+        {/* ── Hero ─────────────────────────────────────────────────────────── */}
+        <section className="mx-auto grid max-w-7xl gap-12 px-5 pb-20 pt-14 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:pt-20">
+          <div className="animate-rise-in">
+            <p className="text-sm font-medium text-ember-600">For restaurants, cafés, clinics, salons and service desks</p>
+            <h1 className="mt-5 max-w-3xl text-[44px] font-semibold leading-[1.02] text-ink-900 sm:text-[64px] lg:text-[76px]">
+              The wait should be <span className="text-ember-600">obvious.</span>
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-slate-300">
-              Qfast gives every customer a place in line and gives your team one board to call the next person. They join from a QR code. You stay in control of who is waiting.
+            <p className="mt-6 max-w-xl text-lg leading-8 text-ink-600">
+              QFast gives every customer a place in line from a QR code, and gives your team one board to call the next person. Restaurants also run table ordering, billing, the kitchen and stock from the same place.
             </p>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <Link
-                href="/auth/register"
-                className="ui-btn-primary px-5"
-              >
-                Open your queue <ArrowRight className="h-4 w-4" />
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <Link href="/auth/register" className="press inline-flex h-12 items-center gap-2 rounded-lg bg-ink-900 px-5 text-[15px] font-medium text-white hover:bg-ink-800">
+                Open your queue <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
-              <Link
-                href="/contact"
-                className="ui-btn-dark px-5"
-              >
+              <Link href="/contact" className="press inline-flex h-12 items-center rounded-lg border border-ink-300 bg-white px-5 text-[15px] font-medium text-ink-800 hover:border-ink-400">
                 Book a demo
               </Link>
             </div>
-            <div className="mt-8 grid max-w-lg gap-3 sm:grid-cols-3">
-              {stats.map((item) => (
-                <div key={item.label} className="rounded-2xl border border-white/10 bg-white/5 p-3">
-                  <p className="text-xl font-black text-white">{item.value}</p>
-                  <p className="mt-1 text-[11px] uppercase tracking-[0.12em] text-slate-300">{item.label}</p>
-                </div>
-              ))}
-            </div>
-            <p className="mt-4 text-xs text-slate-400">The full product is free for 30 days. After that, a subscription keeps the queue open.</p>
-          </div>
-
-          <div className="rounded-3xl border border-white/10 bg-slate-900/80 p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-orange-300">Staff board</p>
-                <h2 className="mt-1 text-lg font-black">General queue</h2>
-              </div>
-              <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">3 waiting</span>
-            </div>
-            <div className="mt-5 space-y-3">
+            <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-ink-200 pt-6">
               {[
-                ['Now serving', '#12 · Ananya Rao', 'Called'],
-                ['Next', '#13 · Imran Qureshi', 'Waiting'],
-                ['After', '#14 · Meera Iyer', 'Waiting'],
-              ].map(([state, name, badge]) => (
-                <div key={name} className="flex items-center justify-between rounded-2xl border border-white/5 bg-slate-800/60 p-4">
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{state}</p>
-                    <p className="mt-1 font-bold text-white">{name}</p>
-                  </div>
-                  <span className={`rounded-lg px-3 py-1 text-xs font-bold ${badge === 'Called' ? 'bg-orange-500/20 text-orange-300' : 'bg-slate-700 text-slate-300'}`}>
-                    {badge}
-                  </span>
+                ['30 days', 'Full product, free'],
+                ['1 QR', 'Where every guest starts'],
+                ['0 apps', 'Runs in the browser'],
+              ].map(([value, label]) => (
+                <div key={label}>
+                  <dt className="font-display text-2xl font-semibold tracking-tightish text-ink-900">{value}</dt>
+                  <dd className="mt-1 text-sm text-ink-500">{label}</dd>
                 </div>
               ))}
+            </dl>
+          </div>
+
+          {/* The guest's view and the counter's view of the same line. */}
+          <div className="relative mx-auto w-full max-w-sm animate-rise-in lg:max-w-none" aria-label="Illustration of a guest token and the staff board">
+            <div className="absolute -right-2 top-10 hidden w-56 rotate-[3deg] rounded-2xl border border-ink-200 bg-white p-4 shadow-lg sm:block lg:-right-4">
+              <p className="text-xs font-medium uppercase tracking-[0.14em] text-ink-500">Staff board</p>
+              <ul className="mt-3 space-y-2 text-sm">
+                {[
+                  ['#24', 'Ananya R.', 'Called'],
+                  ['#25', 'Imran Q.', 'Next'],
+                  ['#26', 'Meera I.', '2 · party'],
+                ].map(([token, name, state], index) => (
+                  <li key={token} className="flex items-center gap-3">
+                    <span className={`tabular font-display font-semibold ${index === 0 ? 'text-ember-600' : 'text-ink-800'}`}>{token}</span>
+                    <span className="flex-1 truncate text-ink-600">{name}</span>
+                    <span className="text-xs text-ink-400">{state}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 rounded-lg bg-ink-900 py-2 text-center text-sm font-medium text-white">Call next</div>
             </div>
-            <p className="mt-4 text-center text-xs text-slate-500">Illustrative board. Customers only see the queue for your business.</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
-        <p className="text-xs font-black uppercase tracking-widest text-orange-600">The problem</p>
-        <h2 className="mt-3 max-w-2xl text-3xl font-black tracking-tight sm:text-4xl">Waiting feels worse when nobody can see the line.</h2>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {problems.map((problem) => (
-            <article key={problem.title} className="rounded-3xl border border-slate-200 bg-slate-50 p-6">
-              <h3 className="text-lg font-black">{problem.title}</h3>
-              <p className="mt-3 text-sm leading-6 text-slate-600">{problem.detail}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="how-it-works" className="border-y border-slate-200 bg-slate-950 py-20 text-white">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <p className="text-xs font-black uppercase tracking-widest text-orange-300">How Qfast solves it</p>
-          <h2 className="mt-3 max-w-2xl text-3xl font-black tracking-tight sm:text-4xl">Three steps between the door and a calmer counter.</h2>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {steps.map((step, index) => {
-              const Icon = step.icon;
-              return (
-                <article key={step.title} className="rounded-3xl border border-white/10 bg-white/5 p-6">
-                  <div className="flex items-center justify-between">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-500 text-white">
-                      <Icon className="h-6 w-6" />
-                    </span>
-                    <span className="text-sm font-black text-orange-300">0{index + 1}</span>
+            <Ticket
+              className="relative w-[88%] -rotate-[2deg] sm:w-72"
+              label="Your token"
+              number="#25"
+              status="You’re next"
+              statusTone="called"
+              footer={
+                <dl className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <dt className="text-ink-500">Ahead of you</dt>
+                    <dd className="mt-0.5 font-display text-xl font-semibold">1 party</dd>
                   </div>
-                  <h3 className="mt-5 text-xl font-black">{step.title}</h3>
-                  <p className="mt-3 text-sm leading-6 text-slate-300">{step.detail}</p>
-                </article>
-              );
-            })}
+                  <div>
+                    <dt className="text-ink-500">About</dt>
+                    <dd className="mt-0.5 font-display text-xl font-semibold">4 min</dd>
+                  </div>
+                </dl>
+              }
+            >
+              <p className="mt-3 text-sm text-ink-600">Copper Kettle Kitchen · party of 2</p>
+            </Ticket>
+            <p className="mt-6 text-xs text-ink-400">Illustration. Guests only ever see the queue for the business they joined.</p>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <div>
-            <p className="text-xs font-black uppercase tracking-widest text-orange-600">What changes</p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight">Both sides of the counter get a clearer hour.</h2>
+        {/* ── Problem ──────────────────────────────────────────────────────── */}
+        <section className="border-y border-ink-200 bg-white">
+          <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+            <h2 className="max-w-2xl font-display text-3xl font-semibold tracking-tightish sm:text-4xl">Waiting feels worse when nobody can see the line.</h2>
+            <ol className="mt-12 grid gap-10 md:grid-cols-3">
+              {problems.map((problem, index) => (
+                <li key={problem.title} className="border-t-2 border-ink-900 pt-5">
+                  <span className="tabular font-display text-sm font-semibold text-ember-600">0{index + 1}</span>
+                  <h3 className="mt-2 text-lg font-semibold leading-snug">{problem.title}</h3>
+                  <p className="mt-3 text-[15px] leading-7 text-ink-600">{problem.detail}</p>
+                </li>
+              ))}
+            </ol>
           </div>
-          <div className="grid gap-4 sm:grid-cols-3">
-            {outcomes.map((item) => {
-              const Icon = item.icon;
-              return (
-                <article key={item.title} className="rounded-3xl border border-slate-200 p-5">
-                  <Icon className="h-5 w-5 text-orange-600" />
-                  <h3 className="mt-4 font-black">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{item.detail}</p>
-                </article>
-              );
-            })}
-          </div>
-        </div>
+        </section>
 
-        <div className="mt-16">
-          <h2 className="text-2xl font-black">The same queue, shaped for the work you do</h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {/* ── How it works ─────────────────────────────────────────────────── */}
+        <section id="how-it-works" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-20 sm:px-8">
+          <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+            <div>
+              <p className="text-sm font-medium text-ember-600">How it works</p>
+              <h2 className="mt-3 font-display text-3xl font-semibold tracking-tightish sm:text-4xl">Three steps between the door and a calmer counter.</h2>
+            </div>
+            <ol className="relative space-y-10 border-l border-dashed border-ink-300 pl-8">
+              {steps.map((step, index) => {
+                const Icon = step.icon;
+                return (
+                  <li key={step.title} className="relative">
+                    <span className="absolute -left-[49px] flex h-9 w-9 items-center justify-center rounded-full border border-ink-200 bg-white text-ember-600 shadow-sm">
+                      <Icon className="h-4 w-4" aria-hidden />
+                    </span>
+                    <p className="text-sm text-ink-400">Step {index + 1}</p>
+                    <h3 className="mt-1 text-xl font-semibold">{step.title}</h3>
+                    <p className="mt-2 max-w-xl text-[15px] leading-7 text-ink-600">{step.detail}</p>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        </section>
+
+        {/* ── Restaurants ──────────────────────────────────────────────────── */}
+        <section className="bg-ink-900 text-white">
+          <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div className="max-w-2xl">
+                <p className="text-sm font-medium text-ember-300">For restaurants and cafés</p>
+                <h2 className="mt-3 font-display text-3xl font-semibold tracking-tightish sm:text-4xl">From the waitlist to the closed bill, in one system.</h2>
+              </div>
+              <Link href="/restaurants" className="inline-flex items-center gap-2 text-sm font-medium text-ember-300 hover:text-ember-200">
+                See the restaurant tools <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+            </div>
+            <div className="mt-12 grid gap-px overflow-hidden rounded-2xl bg-white/10 md:grid-cols-3">
+              {restaurantTools.map((tool) => {
+                const Icon = tool.icon;
+                return (
+                  <div key={tool.title} className="bg-ink-900 p-7">
+                    <Icon className="h-5 w-5 text-ember-300" aria-hidden />
+                    <h3 className="mt-5 text-lg font-semibold">{tool.title}</h3>
+                    <p className="mt-2 text-[15px] leading-7 text-ink-300">{tool.detail}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ── Industries ───────────────────────────────────────────────────── */}
+        <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+          <h2 className="font-display text-3xl font-semibold tracking-tightish">The same queue, shaped for your work.</h2>
+          <ul className="mt-10 divide-y divide-ink-200 border-y border-ink-200">
             {industries.map((industry) => {
               const Icon = industry.icon;
               return (
-                <Link key={industry.label} href={industry.href} className="rounded-3xl border border-slate-200 p-5 transition hover:border-orange-300 hover:shadow-md">
-                  <Icon className="h-5 w-5 text-orange-600" />
-                  <h3 className="mt-4 font-black">{industry.label}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{industry.detail}</p>
-                </Link>
+                <li key={industry.label}>
+                  <Link href={industry.href} className="group flex items-center gap-5 py-5 transition-colors hover:bg-white sm:px-3">
+                    <Icon className="h-5 w-5 shrink-0 text-ink-400 transition-colors group-hover:text-ember-600" aria-hidden />
+                    <span className="w-40 shrink-0 text-lg font-semibold">{industry.label}</span>
+                    <span className="hidden flex-1 text-[15px] text-ink-600 sm:block">{industry.detail}</span>
+                    <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-ink-300 transition-transform group-hover:translate-x-1 group-hover:text-ink-700" aria-hidden />
+                  </Link>
+                </li>
               );
             })}
-          </div>
-        </div>
-      </section>
+          </ul>
+        </section>
 
-      <section id="advanced" className="border-t border-slate-200 bg-slate-50 px-5 py-20 sm:px-8">
-        <div className="mx-auto max-w-3xl">
-          <p className="text-xs font-black uppercase tracking-widest text-orange-600">Advanced plan</p>
-          <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Thirty days of the full product, then a subscription.</h2>
-          <p className="mt-4 text-slate-600 leading-7">
-            Restaurants and cafes get the queue, table QR ordering, the kitchen, bills, and stamp cards. Clinics, salons, labs, and service desks get a live queue and a Google review after the visit. When the 30 days end, the workspace asks you to subscribe before customers can join again.
-          </p>
-          <Link href="/auth/register" className="ui-btn-primary mt-8 px-5">
-            Get started <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </section>
-
-      <section className="bg-slate-950 px-5 py-16 text-white sm:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="text-3xl font-black">Open your queue today.</h2>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">Create the workspace, print the entrance QR, and call the next person from one board.</p>
+        {/* ── Pricing note + CTA ───────────────────────────────────────────── */}
+        <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8">
+          <div className="grid gap-10 rounded-3xl bg-ember-600 px-7 py-12 text-white sm:px-12 lg:grid-cols-[1.3fr_0.7fr] lg:items-center">
+            <div>
+              <h2 className="font-display text-3xl font-semibold tracking-tightish sm:text-4xl">Thirty days of the full product, then a subscription.</h2>
+              <p className="mt-4 max-w-2xl text-[15px] leading-7 text-ember-50/90">
+                Restaurants and cafés get the queue, table ordering, billing, the kitchen and stamp cards. Clinics, salons, labs and service desks get a live queue and a Google review after the visit. When the 30 days end, the workspace asks you to subscribe before customers can join again.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 lg:items-end">
+              <Link href="/auth/register" className="press inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-white px-6 text-[15px] font-medium text-ember-700 hover:bg-ember-50">
+                Open your queue today <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <Link href="/pricing" className="text-sm font-medium text-white/85 underline-offset-4 hover:underline">
+                See pricing
+              </Link>
+            </div>
           </div>
-          <Link href="/auth/register" className="ui-btn-primary px-5">
-            Get started <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </section>
+        </section>
+      </main>
+
       <MarketingFooter />
-    </main>
+    </div>
   );
 }

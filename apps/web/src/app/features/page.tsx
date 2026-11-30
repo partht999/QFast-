@@ -48,17 +48,17 @@ export default function FeaturesPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-white text-slate-950">
+    <main className="min-h-screen bg-ink-50 text-ink-900">
       <MarketingHeader />
-      <section className="bg-slate-950 py-20 text-white sm:py-28">
+      <section className="border-b border-ink-200 bg-ink-50 py-20 text-ink-900 sm:py-28">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 text-center">
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-widest text-orange-300">
+          <p className="inline-flex items-center gap-2 rounded-full text-sm font-medium text-ember-600">
             <Sparkles className="h-3.5 w-3.5 text-orange-400" /> Platform Capabilities
           </p>
-          <h1 className="mt-6 text-4xl font-black tracking-tight sm:text-6xl">
+          <h1 className="mt-6 text-4xl font-semibold tracking-tight sm:text-6xl">
             Everything you need for seamless customer flow
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-slate-300">
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-ink-600">
             Live queues, QR check-in, and a staff board for clinics, salons, labs, service centres, and restaurants.
           </p>
         </div>
@@ -81,7 +81,7 @@ export default function FeaturesPage() {
         </div>
 
         <div className="mt-16 rounded-3xl bg-slate-50 p-8 sm:p-12 border border-slate-200 text-center">
-          <h2 className="text-2xl font-black sm:text-3xl">Open a queue in one sitting.</h2>
+          <h2 className="text-2xl font-semibold sm:text-3xl">Open a queue in one sitting.</h2>
           <p className="mt-3 text-slate-600 max-w-xl mx-auto text-sm leading-6">
             Create the workspace, print the entrance QR, and call the next person from the staff board. The full product is free for 30 days.
           </p>

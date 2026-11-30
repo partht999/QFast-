@@ -211,11 +211,11 @@ export function VisitBill({
         <div className="flex min-w-0 gap-3">
           {logoUrl && <img src={logoUrl} alt="" className="h-16 w-16 shrink-0 rounded-2xl object-cover" />}
           <div className="min-w-0">
-            <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.14em] text-orange-700">
+            <p className="flex items-center gap-1.5 text-xs font-medium text-orange-700">
               <Receipt className="h-3.5 w-3.5" />
               {title}
             </p>
-            {businessName && <p className="mt-1 truncate text-base font-black text-stone-950">{businessName}</p>}
+            {businessName && <p className="mt-1 truncate text-base font-semibold text-stone-950">{businessName}</p>}
             {address && <p className="text-xs leading-5 text-stone-500">{address}</p>}
             {(phone || gstin) && (
               <p className="text-xs text-stone-500">{[phone, gstin ? `GSTIN ${gstin}` : ''].filter(Boolean).join(' · ')}</p>
@@ -240,7 +240,7 @@ export function VisitBill({
           {detail && <p className="text-sm font-bold text-stone-950">{detail}</p>}
           <p className="text-xs text-stone-500">{[billNo && `Bill ${billNo}`, when].filter(Boolean).join(' · ')}</p>
         </div>
-        <span className={`rounded-full px-2.5 py-1 text-[11px] font-black tracking-wide ${payment.paid ? 'bg-emerald-50 text-emerald-700' : 'bg-orange-50 text-orange-700'}`}>
+        <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide ${payment.paid ? 'bg-emerald-50 text-emerald-700' : 'bg-orange-50 text-orange-700'}`}>
           {payment.paid ? 'PAID' : 'DUE'}
         </span>
       </div>
@@ -248,7 +248,7 @@ export function VisitBill({
       <div className="mt-3 overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
+            <tr className="text-xs font-medium text-stone-400">
               <th className="pb-2 text-left font-bold">Item</th>
               <th className="pb-2 text-center font-bold">Qty</th>
               <th className="pb-2 text-right font-bold">Amount</th>
@@ -274,7 +274,7 @@ export function VisitBill({
         <div className="flex justify-between"><span>Subtotal</span><span>{money(subtotal)}</span></div>
         <div className="flex justify-between"><span>CGST 2.5%</span><span>{money(cgst)}</span></div>
         <div className="flex justify-between"><span>SGST 2.5%</span><span>{money(sgst)}</span></div>
-        <div className="flex justify-between border-t border-stone-900 pt-2 text-lg font-black text-stone-950">
+        <div className="flex justify-between border-t border-stone-900 pt-2 text-lg font-semibold text-stone-950">
           <span>Total</span>
           <span>{money(total)}</span>
         </div>
@@ -287,13 +287,13 @@ export function VisitBill({
           <button type="button" onClick={() => setPeople((count) => Math.max(1, count - 1))} className="rounded-lg border border-stone-200 bg-white p-1.5" aria-label="Fewer people">
             <Minus className="h-3.5 w-3.5" />
           </button>
-          <span className="w-16 text-center text-xs font-black text-stone-900">{people === 1 ? 'Just me' : `${people} people`}</span>
+          <span className="w-16 text-center text-xs font-semibold text-stone-900">{people === 1 ? 'Just me' : `${people} people`}</span>
           <button type="button" onClick={() => setPeople((count) => Math.min(12, count + 1))} className="rounded-lg border border-stone-200 bg-white p-1.5" aria-label="More people">
             <Plus className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
-      {people > 1 && <p className="mt-2 text-center text-sm font-black text-orange-700">{money(share)} each</p>}
+      {people > 1 && <p className="mt-2 text-center text-sm font-semibold text-orange-700">{money(share)} each</p>}
     </div>
   );
 }

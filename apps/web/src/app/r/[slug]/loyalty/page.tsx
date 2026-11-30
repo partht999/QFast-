@@ -98,7 +98,7 @@ export default function CustomerLoyaltyPage() {
             {Array.from({ length: target }).map((_, index) => (
               <div
                 key={index}
-                className={`flex aspect-square items-center justify-center rounded-full border-2 text-sm font-black ${
+                className={`flex aspect-square items-center justify-center rounded-full border-2 text-sm font-semibold ${
                   index < stamps ? 'border-orange-500 bg-orange-500 text-white' : 'border-dashed border-orange-200 text-orange-300'
                 }`}
               >

@@ -53,16 +53,16 @@ const planBenefits = [
 
 export default function PricingPage() {
   return (
-    <main className="min-h-screen bg-white text-slate-950">
+    <main className="min-h-screen bg-ink-50 text-ink-900">
       <MarketingHeader />
 
-      <section className="bg-slate-950 py-20 text-white sm:py-28">
+      <section className="border-b border-ink-200 bg-ink-50 py-20 text-ink-900 sm:py-28">
         <div className="mx-auto max-w-7xl px-5 text-center sm:px-8">
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-orange-300">
+          <p className="inline-flex items-center gap-2 rounded-full text-sm font-medium text-ember-600">
             <Sparkles className="h-3.5 w-3.5" /> Simple pricing
           </p>
-          <h1 className="mt-6 text-4xl font-black tracking-tight sm:text-6xl">A queue system that scales with your business.</h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-300">
+          <h1 className="mt-6 text-4xl font-semibold tracking-tight sm:text-6xl">A queue system that scales with your business.</h1>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-ink-600">
             Start free, learn from the first few days of live traffic, and keep the full product when you are ready to scale.
           </p>
         </div>
@@ -80,14 +80,14 @@ export default function PricingPage() {
               }`}
             >
               <div className="flex items-center justify-between gap-3">
-                <h2 className="text-2xl font-black text-slate-900">{tier.name}</h2>
-                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-700">
+                <h2 className="text-2xl font-semibold text-slate-900">{tier.name}</h2>
+                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
                   {tier.tag}
                 </span>
               </div>
 
               <div className="mt-6">
-                <p className="text-4xl font-black tracking-tight text-slate-950">{tier.price}</p>
+                <p className="text-4xl font-semibold tracking-tight text-slate-950">{tier.price}</p>
                 <p className="mt-3 text-sm leading-6 text-slate-600">{tier.subtitle}</p>
               </div>
 
@@ -126,7 +126,7 @@ export default function PricingPage() {
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-orange-600">
                   <Icon className="h-5 w-5" />
                 </div>
-                <h3 className="mt-5 text-xl font-black text-slate-900">{benefit.title}</h3>
+                <h3 className="mt-5 text-xl font-semibold text-slate-900">{benefit.title}</h3>
                 <p className="mt-3 text-sm leading-6 text-slate-600">{benefit.description}</p>
               </div>
             );
@@ -136,8 +136,8 @@ export default function PricingPage() {
 
       <section className="mx-auto max-w-4xl px-5 py-20 sm:px-8">
         <div className="rounded-3xl bg-slate-950 p-8 text-center text-white shadow-2xl sm:p-12">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-300">30-day free product access</p>
-          <h2 className="mt-4 text-3xl font-black sm:text-4xl">Start with a queue your team can trust.</h2>
+          <p className="text-xs font-medium text-orange-300">30-day free product access</p>
+          <h2 className="mt-4 text-3xl font-semibold sm:text-4xl">Start with a queue your team can trust.</h2>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-300">
             Every workspace comes with live queue management, a customer-facing join experience, and a staff board for calling the next person. When the trial ends, you stay in control of your subscription before customers can join again.
           </p>

@@ -1,5 +1,7 @@
 'use client';
 
+import { tableLabel } from '@/lib/table-name';
+
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -10,6 +12,10 @@ import {
   Star,
   ExternalLink,
   Gift,
+  ChefHat,
+  ClipboardCheck,
+  BellRing,
+  PartyPopper,
 } from 'lucide-react';
 import { getApiUrl } from '@/lib/api';
 import { lineName } from '@/lib/order-line';
@@ -126,7 +132,7 @@ export default function OrderTrackingPage() {
       <div className="min-h-screen bg-neutral-50 flex items-center justify-center p-4">
         <div className="text-center max-w-sm bg-white p-8 rounded-3xl border border-neutral-100 shadow-sm">
           <Receipt className="w-12 h-12 text-neutral-300 mx-auto mb-3" />
-          <h2 className="text-base font-extrabold text-neutral-800">Order not found</h2>
+          <h2 className="text-base font-semibold text-neutral-800">Order not found</h2>
           <p className="text-xs text-neutral-400 mt-1">Please ask your server for assistance.</p>
         </div>
       </div>
@@ -136,16 +142,16 @@ export default function OrderTrackingPage() {
   const isTakeaway = order.source === 'TAKEAWAY';
   const steps = isTakeaway
     ? [
-        { key: 'PENDING', label: 'Order received', desc: 'The kitchen has your takeaway', icon: '📝' },
-        { key: 'PREPARING', label: 'Cooking', desc: 'Your food is being prepared', icon: '🍳' },
-        { key: 'READY', label: 'Ready to collect', desc: 'Come to the counter', icon: '🔔' },
-        { key: 'COMPLETED', label: 'Collected', desc: 'Your bill is ready to download', icon: '✨' },
+        { key: 'PENDING', label: 'Order received', desc: 'The kitchen has your takeaway', icon: ClipboardCheck },
+        { key: 'PREPARING', label: 'Cooking', desc: 'Your food is being prepared', icon: ChefHat },
+        { key: 'READY', label: 'Ready to collect', desc: 'Come to the counter', icon: BellRing },
+        { key: 'COMPLETED', label: 'Collected', desc: 'Your bill is ready to download', icon: PartyPopper },
       ]
     : [
-        { key: 'PENDING', label: 'Order Received', desc: 'Sent to kitchen display', icon: '📝' },
-        { key: 'PREPARING', label: 'In Kitchen', desc: 'Chef is cooking your meal', icon: '🍳' },
-        { key: 'READY', label: 'Ready to Serve', desc: 'On the way to your table', icon: '🔔' },
-        { key: 'COMPLETED', label: 'Served', desc: 'Enjoy your meal!', icon: '✨' },
+        { key: 'PENDING', label: 'Order Received', desc: 'Sent to kitchen display', icon: ClipboardCheck },
+        { key: 'PREPARING', label: 'In Kitchen', desc: 'Chef is cooking your meal', icon: ChefHat },
+        { key: 'READY', label: 'Ready to Serve', desc: 'On the way to your table', icon: BellRing },
+        { key: 'COMPLETED', label: 'Served', desc: 'Enjoy your meal!', icon: PartyPopper },
       ];
 
   const getStepStatus = (stepKey: string) => {
@@ -162,9 +168,9 @@ export default function OrderTrackingPage() {
   const totalAmount = Number(order.totalAmount || 0);
 
   return (
-    <div className="min-h-screen bg-neutral-50 text-neutral-900 pb-20">
+    <div className="min-h-screen bg-ink-50 pb-20 text-ink-900">
       {/* Top Bar */}
-      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 bg-white px-4 py-3">
+      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-ink-200 bg-ink-50 px-4 py-3">
         <div className="flex min-w-0 items-center gap-2">
           <BackLink
             fallback={
@@ -185,21 +191,21 @@ export default function OrderTrackingPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/r/${slug}/loyalty`}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-amber-300 bg-amber-100 px-3 text-xs font-bold text-amber-900 transition hover:bg-amber-200"
+            className="press inline-flex h-9 items-center gap-1.5 rounded-full border border-ink-200 bg-white px-3 text-sm font-medium text-ink-700"
           >
             <Gift className="h-3.5 w-3.5 text-orange-600" />
             <span>Stamps</span>
           </Link>
           {order.table?.name ? (
-            <span className="rounded-full border border-emerald-200/50 bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-800">
-              Table {order.table.name}
+            <span className="rounded-md bg-ink-900 px-2 py-1 text-xs font-medium text-white">
+              {tableLabel(order.table.name)}
             </span>
           ) : order.source === 'QUEUE_PREORDER' || order.queueToken ? (
-            <span className="rounded-full border border-amber-300 bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-900">
+            <span className="rounded-md bg-ink-900 px-2 py-1 text-xs font-medium text-white">
               Queue {order.queueToken?.tokenNumber ? `#${order.queueToken.tokenNumber}` : 'pre-order'}
             </span>
           ) : (
-            <span className="rounded-full border border-purple-200/50 bg-purple-100 px-3 py-1 text-xs font-extrabold text-purple-800">
+            <span className="rounded-md bg-ink-900 px-2 py-1 text-xs font-medium text-white">
               Takeaway
             </span>
           )}
@@ -210,33 +216,33 @@ export default function OrderTrackingPage() {
       <main className="max-w-md w-full mx-auto p-4 space-y-4">
         {/* Assistance Toast */}
         {assistanceMsg && (
-          <div className="bg-neutral-900 text-white rounded-2xl p-4 text-xs font-semibold shadow-xl flex items-center gap-3 animate-in fade-in slide-in-from-top-3">
-            <Bell className="w-4 h-4 text-orange-400 shrink-0 animate-bounce" />
+          <div role="status" className="flex animate-rise-in items-center gap-3 rounded-xl bg-ink-900 p-4 text-sm text-white shadow-lg">
+            <Bell className="h-4 w-4 shrink-0 text-ember-300" aria-hidden />
             <span className="flex-1">{assistanceMsg}</span>
           </div>
         )}
 
         {isTakeaway && order.status === 'READY' && (
-          <div className="rounded-3xl border-2 border-emerald-400 bg-emerald-50 p-5 text-center">
-            <p className="text-lg font-black text-emerald-950">Your takeaway is ready</p>
-            <p className="mt-1 text-sm text-emerald-800">Collect it at the counter. The bill is below.</p>
+          <div role="alert" className="rounded-2xl bg-basil-600 p-5 text-center text-white">
+            <p className="font-display text-2xl font-semibold">Your takeaway is ready</p>
+            <p className="mt-1 text-sm text-basil-50">Collect it at the counter. The bill is below.</p>
           </div>
         )}
         {isTakeaway && order.status === 'COMPLETED' && (
           <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-5 text-center">
-            <p className="text-lg font-black text-emerald-950">Collected</p>
+            <p className="text-lg font-semibold text-emerald-950">Collected</p>
             <p className="mt-1 text-sm text-emerald-800">Download the bill whenever you need it.</p>
           </div>
         )}
 
         {/* Live Order Timeline Card */}
-        <div className="bg-white rounded-3xl p-6 border border-neutral-200/80 shadow-xs">
+        <div className="rounded-2xl bg-white p-6 shadow-lift ring-1 ring-ink-200">
           {/* Queue Status Callout */}
           {(order.source === 'QUEUE_PREORDER' || order.queueToken) && (
             order.table?.name ? (
               <div className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950">
-                <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Your table</p>
-                <p className="mt-1 text-xl font-black">{order.table.name}</p>
+                <p className="text-xs font-medium text-emerald-700">Your table</p>
+                <p className="mt-1 text-xl font-semibold">{order.table.name}</p>
                 <p className="mt-1 text-xs">Your pre-order is on this table. Add more, pay, or call a waiter.</p>
               </div>
             ) : order.queueToken?.status === 'WAITING' ? (
@@ -255,66 +261,52 @@ export default function OrderTrackingPage() {
                 <img src={order.business.logoUrl} alt="" className="h-11 w-11 shrink-0 rounded-xl object-cover" />
               )}
               <div className="min-w-0">
-              <span className="text-[11px] font-black text-orange-600 uppercase tracking-wider block">
-                {order.business?.name}
-              </span>
-              <h2 className="text-xl font-black text-neutral-900 mt-0.5">
-                Ticket #{order.id.slice(-6).toUpperCase()}
+              <span className="block text-sm text-ink-500">{order.business?.name}</span>
+              <h2 className="tabular mt-0.5 font-display text-2xl font-semibold tracking-tightish">
+                Order #{order.id.slice(-6).toUpperCase()}
               </h2>
               </div>
             </div>
             <span
-              className={`text-xs font-extrabold px-3.5 py-1.5 rounded-full ${
-                isCompleted
-                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                  : 'bg-orange-100 text-orange-800 border border-orange-200 animate-pulse'
+              className={`rounded-full px-3 py-1 text-xs font-medium ${
+                isCompleted ? 'bg-basil-100 text-basil-700' : order.status === 'CANCELLED' || order.status === 'REJECTED' ? 'bg-red-50 text-red-700' : 'bg-ember-50 text-ember-700'
               }`}
             >
-              {order.status}
+              {({ PENDING: 'Received', ACCEPTED: 'Accepted', PREPARING: 'Cooking', READY: 'Ready', COMPLETED: 'Done', CANCELLED: 'Cancelled', REJECTED: 'Declined' } as Record<string, string>)[order.status] || order.status}
             </span>
           </div>
 
           {/* Progress Timeline Steps */}
-          <div className="space-y-4 pt-1">
-            {steps.map((s) => {
+          <ol className="pt-1">
+            {steps.map((s, index) => {
               const st = getStepStatus(s.key);
+              const Icon = s.icon;
               return (
-                <div key={s.key} className="flex items-center gap-3.5">
-                  <div
-                    className={`w-9 h-9 rounded-2xl flex items-center justify-center text-sm font-extrabold transition-all shadow-xs ${
-                      st === 'done'
-                        ? 'bg-emerald-500 text-white'
-                        : st === 'current'
-                        ? 'bg-orange-500 text-white ring-4 ring-orange-100 animate-pulse'
-                        : 'bg-neutral-100 text-neutral-400'
+                <li key={s.key} className="relative flex gap-4 pb-5 last:pb-0" aria-current={st === 'current' ? 'step' : undefined}>
+                  {index < steps.length - 1 && (
+                    <span className={`absolute left-[17px] top-9 h-[calc(100%-36px)] w-0.5 ${st === 'done' ? 'bg-basil-500' : 'bg-ink-200'}`} aria-hidden />
+                  )}
+                  <span
+                    className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
+                      st === 'done' ? 'bg-basil-600 text-white' : st === 'current' ? 'animate-pulse-ring bg-ember-600 text-white' : 'bg-ink-100 text-ink-400'
                     }`}
                   >
-                    {st === 'done' ? <CheckCircle2 className="w-5 h-5" /> : s.icon}
+                    {st === 'done' ? <CheckCircle2 className="h-4 w-4" aria-hidden /> : <Icon className="h-4 w-4" aria-hidden />}
+                  </span>
+                  <div className="pt-1.5">
+                    <p className={`text-[15px] leading-tight ${st === 'upcoming' ? 'text-ink-400' : 'font-medium text-ink-900'}`}>{s.label}</p>
+                    {st !== 'upcoming' && <p className="mt-0.5 text-sm text-ink-500">{s.desc}</p>}
                   </div>
-                  <div className="flex-1">
-                    <p
-                      className={`text-xs font-bold leading-tight ${
-                        st === 'current'
-                          ? 'text-orange-600 font-black'
-                          : st === 'done'
-                          ? 'text-neutral-900 font-bold'
-                          : 'text-neutral-400'
-                      }`}
-                    >
-                      {s.label}
-                    </p>
-                    <p className="text-[11px] text-neutral-400 mt-0.5">{s.desc}</p>
-                  </div>
-                </div>
+                </li>
               );
             })}
-          </div>
+          </ol>
 
         </div>
 
         {isCompleted ? (
           <section className="rounded-3xl bg-emerald-50 p-5 text-center">
-            <p className="text-lg font-black text-emerald-950">You’re done</p>
+            <p className="text-lg font-semibold text-emerald-950">You’re done</p>
             {order.loyalty?.hasProgram !== false && order.loyalty && (
               <p className="mt-2 text-sm font-bold text-emerald-900">
                 {(order.loyalty.stamps || 0) >= (order.loyalty.stampsForReward || 8)
@@ -326,7 +318,7 @@ export default function OrderTrackingPage() {
               {order.source === 'TABLE_QR' ? 'You can leave the table.' : 'The bill is closed.'}
             </p>
             {order.queueTokenId && (
-              <Link href={`/r/${slug}/join?fresh=1`} className="mt-4 inline-flex rounded-2xl bg-orange-500 px-4 py-3 text-sm font-black text-white">
+              <Link href={`/r/${slug}/join?fresh=1`} className="mt-4 inline-flex rounded-2xl bg-orange-500 px-4 py-3 text-sm font-semibold text-white">
                 Join the queue again
               </Link>
             )}
@@ -341,7 +333,7 @@ export default function OrderTrackingPage() {
             gstin={order.business?.gstin}
             logoUrl={order.business?.logoUrl}
             billNo={order.id.slice(-6).toUpperCase()}
-            detail={isTakeaway ? 'Collect at the counter' : order.table?.name ? `Table ${order.table.name}` : 'Dine in'}
+            detail={isTakeaway ? 'Collect at the counter' : order.table?.name ? tableLabel(order.table.name) : 'Dine in'}
             downloadName={`bill-${order.id.slice(-6)}`}
             lines={(order.items || []).map((item: any) => ({
               id: item.id,
@@ -380,7 +372,7 @@ export default function OrderTrackingPage() {
         </div>
 
         {order.queueTokenId && !isCompleted && (
-          <Link href={`/r/${slug}/join`} className="block rounded-3xl bg-orange-500 px-5 py-4 text-center text-sm font-black text-white">
+          <Link href={`/r/${slug}/join`} className="block rounded-3xl bg-orange-500 px-5 py-4 text-center text-sm font-semibold text-white">
             Back to your queue
           </Link>
         )}
@@ -391,7 +383,7 @@ export default function OrderTrackingPage() {
             <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto mb-2">
               <Star className="w-5 h-5 fill-amber-400" />
             </div>
-            <h3 className="font-black text-base text-neutral-900">How is your experience?</h3>
+            <h3 className="font-semibold text-base text-neutral-900">How is your experience?</h3>
             <p className="text-xs text-neutral-400 mt-0.5">
               Share your feedback or leave a public Google review.
             </p>
@@ -418,7 +410,7 @@ export default function OrderTrackingPage() {
           ) : (
             <form onSubmit={handleSubmitFeedback} className="space-y-3.5 pt-3 border-t border-neutral-100">
               <div className="text-center">
-                <span className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider mb-2">
+                <span className="block text-xs font-medium text-neutral-400 mb-2">
                   Private Rating
                 </span>
                 <div className="flex justify-center gap-2">
@@ -443,7 +435,7 @@ export default function OrderTrackingPage() {
 
               {/* Review Tags */}
               <div>
-                <span className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider mb-2">
+                <span className="block text-xs font-medium text-neutral-400 mb-2">
                   Highlights
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -484,7 +476,7 @@ export default function OrderTrackingPage() {
               <button
                 type="submit"
                 disabled={submittingFeedback}
-                className="w-full bg-neutral-900 hover:bg-black text-white font-extrabold py-3 rounded-xl text-xs transition-colors shadow-xs"
+                className="w-full bg-neutral-900 hover:bg-black text-white font-semibold py-3 rounded-xl text-xs transition-colors shadow-xs"
               >
                 {submittingFeedback ? 'Submitting…' : 'Send Private Feedback'}
               </button>

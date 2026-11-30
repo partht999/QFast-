@@ -57,7 +57,7 @@ export function BrandLockup({
         <img src={venueLogoUrl} alt="" className="h-9 w-9 shrink-0 rounded-xl object-cover" />
       ) : null}
       {venueName ? (
-        <span className={`truncate text-sm font-black ${onDark ? 'text-white' : 'text-neutral-950'}`}>{venueName}</span>
+        <span className={`truncate text-sm font-semibold ${onDark ? 'text-white' : 'text-neutral-950'}`}>{venueName}</span>
       ) : null}
     </div>
   );

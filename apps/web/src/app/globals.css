@@ -9,38 +9,86 @@
  * (paid, due, late, low stock) and are never decorative.
  * Spacing follows Tailwind's 4px scale. Radii: 6px controls, 10px panels.
  */
+/*
+ * QFast tokens. Paper and ink neutrals, one ember accent, basil for "ready/paid".
+ * Spacing uses the 4px Tailwind scale. Radii: 8px controls, 12px panels.
+ */
 :root {
-  --bg: 250 250 249;
+  --bg: 250 247 242;
   --surface: 255 255 255;
-  --surface-2: 245 245 244;
-  --line: 231 229 228;
-  --line-strong: 214 211 209;
-  --fg: 28 25 23;
-  --fg-muted: 87 83 78;
-  --fg-subtle: 120 113 108;
-  --accent: 234 88 12;
-  --accent-hover: 194 65 12;
-  --accent-soft: 255 247 237;
+  --surface-2: 243 238 230;
+  --line: 231 224 213;
+  --line-strong: 211 202 189;
+  --fg: 29 25 21;
+  --fg-muted: 92 83 74;
+  --fg-subtle: 124 114 102;
+  --accent: 234 90 36;
+  --accent-hover: 212 70 26;
+  --accent-soft: 255 244 238;
   --accent-fg: 255 255 255;
-  --success: 21 128 61;
-  --success-soft: 240 253 244;
-  --warning: 180 83 9;
-  --warning-soft: 255 251 235;
+  --success: 35 106 69;
+  --success-soft: 238 247 241;
+  --warning: 184 112 17;
+  --warning-soft: 255 249 235;
   --danger: 185 28 28;
   --danger-soft: 254 242 242;
   --info: 29 78 216;
   --info-soft: 239 246 255;
-  --ring: 234 88 12;
-  --shadow-panel: 0 1px 2px rgb(28 25 23 / 0.04), 0 1px 1px rgb(28 25 23 / 0.03);
-  --shadow-overlay: 0 12px 32px -8px rgb(28 25 23 / 0.18), 0 2px 6px rgb(28 25 23 / 0.06);
+  --ring: 234 90 36;
+  --shadow-panel: 0 1px 0 rgb(29 25 21 / 0.03), 0 1px 3px rgb(29 25 21 / 0.04);
+  --shadow-overlay: 0 24px 48px -16px rgb(29 25 21 / 0.28), 0 2px 8px rgb(29 25 21 / 0.06);
 }
 
 @layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: rgb(var(--bg));
+    color: rgb(var(--fg));
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  h1, .font-display {
+    font-family: var(--font-display), var(--font-sans), sans-serif;
+    letter-spacing: -0.022em;
+  }
+  ::selection {
+    background: rgb(var(--accent) / 0.18);
+  }
   :focus-visible {
     outline: 2px solid rgb(var(--ring));
     outline-offset: 2px;
   }
   .tabular { font-variant-numeric: tabular-nums; }
+  button, [role='button'], a { -webkit-tap-highlight-color: transparent; }
+}
+
+@layer components {
+  /* The queue token as a physical ticket: notched edges where it would tear. */
+  .ticket {
+    --notch: 11px;
+    position: relative;
+    background: rgb(var(--surface));
+    -webkit-mask:
+      radial-gradient(circle var(--notch) at 0 var(--tear, 62%), transparent 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% var(--tear, 62%), transparent 98%, #000) right / 51% 100% no-repeat;
+    mask:
+      radial-gradient(circle var(--notch) at 0 var(--tear, 62%), transparent 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% var(--tear, 62%), transparent 98%, #000) right / 51% 100% no-repeat;
+  }
+  .ticket-tear {
+    border-top: 2px dashed rgb(var(--line));
+  }
+  /* Pressable feedback for touch targets. */
+  .press {
+    transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .press:active {
+    transform: scale(0.98);
+  }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  .scrollbar-none { scrollbar-width: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -205,8 +253,8 @@
 }
 
 :root {
-  --foreground-rgb: 17, 24, 39;
-  --background-rgb: 255, 255, 255;
+  --foreground-rgb: 29, 25, 21;
+  --background-rgb: 250, 247, 242;
   color-scheme: light;
 }
 
@@ -221,22 +269,22 @@ body {
   overflow-x: clip;
   color: rgb(var(--foreground-rgb));
   background: rgb(var(--background-rgb));
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  color: #7c2d12;
-  background: #ffedd5;
+  color: #1d1915;
+  background: rgb(234 90 36 / 0.18);
 }
 
 :focus-visible {
-  outline: 2px solid #ea580c !important;
+  outline: 2px solid rgb(234 90 36) !important;
   outline-offset: 3px;
 }
 
-/* Custom Scrollbar — thin, orange-themed */
+/* Scrollbars: thin and quiet, so content leads. */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -247,18 +295,18 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #fdba74;
+  background: rgb(166 156 143 / 0.55);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #f97316;
+  background: rgb(124 114 102);
 }
 
 /* Firefox scrollbar */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #fdba74 transparent;
+  scrollbar-color: rgb(166 156 143 / 0.6) transparent;
 }
 
 /* No-scrollbar utility */
@@ -456,30 +504,30 @@ body {
 
 @layer components {
   .ui-title {
-    @apply text-2xl font-semibold tracking-tight text-neutral-950;
+    @apply font-display text-2xl font-semibold tracking-tightish text-ink-900;
   }
 
   .ui-copy {
-    @apply mt-1 text-sm leading-6 text-neutral-500;
+    @apply mt-1 text-sm leading-6 text-ink-500;
   }
 
   .ui-card {
-    @apply rounded-2xl border border-neutral-200 bg-white;
+    @apply rounded-xl border border-ink-200 bg-white;
   }
 
   .ui-btn,
   .ui-btn-primary,
   .ui-btn-secondary,
   .ui-btn-dark {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    @apply press inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .ui-btn-primary {
-    @apply bg-brand-600 text-white hover:bg-brand-700;
+    @apply bg-ink-900 text-white shadow-sm hover:bg-ink-800;
   }
 
   .ui-btn-secondary {
-    @apply border border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-50;
+    @apply border border-ink-300 bg-white text-ink-800 shadow-sm hover:border-ink-400;
   }
 
   .ui-btn-dark {
@@ -487,11 +535,11 @@ body {
   }
 
   .ui-field {
-    @apply w-full rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-950 transition placeholder:text-neutral-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20;
+    @apply h-11 w-full rounded-lg border border-ink-300 bg-white px-3 text-[15px] text-ink-900 transition-colors placeholder:text-ink-400 focus:border-ember-500 focus:outline-none focus:ring-2 focus:ring-ember-500/15;
   }
 
   .ui-label {
-    @apply mb-1.5 block text-sm font-semibold text-neutral-800;
+    @apply mb-1.5 block text-sm font-medium text-ink-700;
   }
 }
 

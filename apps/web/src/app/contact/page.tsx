@@ -23,15 +23,15 @@ export default function ContactPage() {
   };
 
   return (
-    <main className="min-h-screen bg-white text-slate-950">
+    <main className="min-h-screen bg-ink-50 text-ink-900">
       <MarketingHeader />
-      <section className="bg-slate-950 py-20 text-white sm:py-28">
+      <section className="border-b border-ink-200 bg-ink-50 py-20 text-ink-900 sm:py-28">
         <div className="mx-auto max-w-7xl px-5 text-center sm:px-8">
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-widest text-orange-300">
+          <p className="inline-flex items-center gap-2 rounded-full text-sm font-medium text-ember-600">
             Contact and support
           </p>
-          <h1 className="mt-6 text-4xl font-black tracking-tight sm:text-6xl">Tell us what is getting in the way.</h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-slate-300">
+          <h1 className="mt-6 text-4xl font-semibold tracking-tight sm:text-6xl">Tell us what is getting in the way.</h1>
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-ink-600">
             Questions about setup, queues, or plans go straight to the support inbox. The form opens your email app with the message filled in.
           </p>
         </div>
@@ -39,7 +39,7 @@ export default function ContactPage() {
 
       <section className="mx-auto grid max-w-5xl gap-12 px-5 py-20 sm:px-8 md:grid-cols-2">
         <div>
-          <h2 className="text-2xl font-black">Email support</h2>
+          <h2 className="text-2xl font-semibold">Email support</h2>
           <p className="mt-3 text-sm leading-6 text-slate-600">
             We read messages on business days. Include the business name and the queue link if something failed.
           </p>
@@ -48,7 +48,7 @@ export default function ContactPage() {
               <Mail className="h-5 w-5" />
             </span>
             <span>
-              <span className="block text-xs font-bold uppercase tracking-wider text-slate-400">Email</span>
+              <span className="block text-xs font-medium text-slate-400">Email</span>
               <span className="text-sm font-semibold text-slate-800">{supportEmail}</span>
             </span>
           </a>

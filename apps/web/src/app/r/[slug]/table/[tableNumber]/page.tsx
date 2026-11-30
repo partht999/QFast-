@@ -4,20 +4,18 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Gift,
+  Hourglass,
+  Minus,
+  Plus,
   Search,
   ShoppingBag,
-  Plus,
-  Minus,
   Trash2,
-  Clock,
-  Sparkles,
-  ArrowRight,
-  X,
   UtensilsCrossed,
-  CheckCircle2,
-  Flame,
-  Leaf,
-  Gift,
+  X,
 } from 'lucide-react';
 import { BackLink, releaseOverlayHistory, useOverlayHistory } from '@/components/navigation-memory';
 import { getApiUrl } from '@/lib/api';
@@ -238,12 +236,27 @@ export default function TableOrderPage() {
     }
   };
 
+  // Scroll-spy: highlight the section the guest is reading.
+  useEffect(() => {
+    if (!categories.length || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        const id = visible?.target.getAttribute('data-category');
+        if (id) setSelectedCategory(id);
+      },
+      { rootMargin: '-140px 0px -60% 0px' },
+    );
+    document.querySelectorAll('[data-category]').forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [categories, searchQuery, vegOnly, loading]);
+
   if (!loading && restaurant && restaurant.visitsOpen === false) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-neutral-50 p-6 text-center">
-        <div className="max-w-sm rounded-3xl bg-white p-6 shadow-sm">
-          <h1 className="text-xl font-black">{restaurant.name}</h1>
-          <p className="mt-2 text-sm leading-6 text-neutral-600">Ordering is paused because the business plan has expired. Please ask the counter.</p>
+      <div className="flex min-h-screen items-center justify-center bg-ink-50 p-6 text-center">
+        <div className="max-w-sm">
+          <h1 className="text-2xl font-semibold">{restaurant.name}</h1>
+          <p className="mt-2 text-[15px] leading-6 text-ink-600">Ordering is paused right now. Please ask at the counter.</p>
         </div>
       </div>
     );
@@ -251,10 +264,26 @@ export default function TableOrderPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-neutral-50 flex items-center justify-center p-4">
-        <div className="text-center">
-          <div className="w-12 h-12 border-3 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-xs font-semibold text-neutral-500 tracking-wide uppercase">Preparing digital menu...</p>
+      <div className="min-h-screen bg-ink-50" aria-busy="true" aria-label="Loading the menu">
+        <div className="mx-auto max-w-2xl px-4 pt-6">
+          <div className="flex items-center gap-3">
+            <div className="h-12 w-12 animate-pulse rounded-xl bg-ink-200" />
+            <div className="space-y-2">
+              <div className="h-5 w-44 animate-pulse rounded bg-ink-200" />
+              <div className="h-3 w-24 animate-pulse rounded bg-ink-100" />
+            </div>
+          </div>
+          <div className="mt-6 h-11 animate-pulse rounded-xl bg-ink-100" />
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="flex gap-4 border-b border-ink-200 py-6">
+              <div className="flex-1 space-y-2">
+                <div className="h-4 w-40 animate-pulse rounded bg-ink-200" />
+                <div className="h-3 w-16 animate-pulse rounded bg-ink-100" />
+                <div className="h-3 w-full animate-pulse rounded bg-ink-100" />
+              </div>
+              <div className="h-28 w-28 animate-pulse rounded-xl bg-ink-100" />
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -263,179 +292,183 @@ export default function TableOrderPage() {
   const allItems = categories.flatMap((c) =>
     (c.items || []).map((i: any) => ({ ...i, categoryName: c.name })),
   );
-
-  const filteredItems = allItems.filter((item) => {
+  const filtering = Boolean(searchQuery.trim()) || vegOnly;
+  const matches = (item: any) => {
     if (vegOnly && !item.isVeg) return false;
-    if (selectedCategory !== 'ALL' && item.categoryName !== selectedCategory) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      const matchName = item.name.toLowerCase().includes(q);
-      const matchDesc = item.description?.toLowerCase().includes(q);
-      if (!matchName && !matchDesc) return false;
+      if (!item.name.toLowerCase().includes(q) && !item.description?.toLowerCase().includes(q)) return false;
     }
     return true;
-  });
+  };
+  const filteredItems = allItems.filter(matches);
+  const sections = categories
+    .map((c) => ({ id: c.id as string, name: c.name as string, items: (c.items || []).map((i: any) => ({ ...i, categoryName: c.name })).filter(matches) }))
+    .filter((c) => c.items.length > 0);
+
+  const contextLabel =
+    orderSource === 'QUEUE_PREORDER'
+      ? `Queue #${queueToken?.tokenNumber || '—'}`
+      : orderSource === 'TAKEAWAY'
+        ? 'Takeaway'
+        : `Table ${tableNumber.replace(/^table\s*/i, '')}`;
+
+  const jumpTo = (id: string) => {
+    setSelectedCategory(id);
+    document.getElementById(`cat-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const renderItem = (item: any) => {
+    const qty = getQuantity(item.id);
+    return (
+      <li key={item.id} className="flex gap-4 py-5">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <VegMark veg={item.isVeg} />
+            {item.mostOrdered && <span className="text-xs font-medium text-ember-600">Most ordered</span>}
+            {!item.mostOrdered && item.badge && <span className="text-xs font-medium text-ink-500">{item.badge}</span>}
+          </div>
+          <h3 className="mt-1.5 text-[17px] font-semibold leading-snug text-ink-900">{item.name}</h3>
+          <p className="tabular mt-1 text-[15px] font-medium text-ink-800">₹{Number(item.price).toFixed(0)}</p>
+          {item.description && <p className="mt-2 line-clamp-2 text-sm leading-5 text-ink-500">{item.description}</p>}
+          <button type="button" onClick={() => setDetailItem(item)} className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-ink-700 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-700">
+            Details{item.prepTimeMinutes ? ` · ~${item.prepTimeMinutes} min` : ''}
+          </button>
+        </div>
+        <div className="relative w-32 shrink-0 pb-4">
+          {item.imageUrl ? (
+            <button type="button" onClick={() => setDetailItem(item)} className="block w-full" aria-label={`Photo of ${item.name}`}>
+              <img src={item.imageUrl} alt="" loading="lazy" className="h-28 w-32 rounded-xl object-cover" />
+            </button>
+          ) : (
+            <div className="h-16 w-32" aria-hidden />
+          )}
+          <div className="absolute inset-x-3 bottom-0">
+            <Stepper qty={qty} name={item.name} onAdd={() => addToCart(item)} onRemove={() => removeFromCart(item.id)} />
+          </div>
+        </div>
+      </li>
+    );
+  };
 
   return (
-    <div className="min-h-screen bg-neutral-50 text-neutral-900 pb-32">
-      {/* Toast Notification */}
+    <div className="min-h-screen bg-ink-50 pb-32 text-ink-900">
       {toastMessage && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-neutral-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>{toastMessage}</span>
+        <div role="status" className="fixed left-1/2 top-3 z-50 flex -translate-x-1/2 animate-rise-in items-center gap-2 rounded-full bg-ink-900 px-4 py-2 text-sm text-white shadow-lg">
+          <CheckCircle2 className="h-4 w-4 text-basil-300" aria-hidden />
+          {toastMessage}
         </div>
       )}
 
-      {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            {!isFixedTable && <BackLink fallback={`/r/${slug}/join`} />}
-            <img src="/qfast-logo.png" alt="Qfast" className="h-8 w-auto shrink-0" />
-            {restaurant?.logoUrl ? (
-              <img src={restaurant.logoUrl} alt="" className="h-11 w-11 shrink-0 rounded-xl object-cover" />
-            ) : (
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white flex items-center justify-center shadow-xs">
-                <UtensilsCrossed className="w-5 h-5" />
-              </div>
-            )}
-            <div className="min-w-0">
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <h1 className="text-lg font-black tracking-tight text-neutral-950 line-clamp-1">
-                  {restaurant?.name || 'Restaurant'}
-                </h1>
-                {orderSource === 'QUEUE_PREORDER' ? (
-                  <span className="text-[11px] bg-amber-100 text-amber-900 font-extrabold px-2.5 py-0.5 rounded-full border border-amber-300 shrink-0">
-                    Queue #{queueToken?.tokenNumber || 'Waitlist'}
-                  </span>
-                ) : orderSource === 'TAKEAWAY' ? (
-                  <span className="text-[11px] bg-purple-100 text-purple-900 font-extrabold px-2.5 py-0.5 rounded-full border border-purple-300 shrink-0">
-                    Takeaway
-                  </span>
-                ) : (
-                  <span className="text-[11px] bg-orange-100 text-orange-800 font-extrabold px-2.5 py-0.5 rounded-full border border-orange-200/60 shrink-0">
-                    Table {tableNumber}
-                  </span>
-                )}
-              </div>
-              {restaurant?.instagramHandle && (
-                <a href={`https://instagram.com/${restaurant.instagramHandle}`} target="_blank" rel="noreferrer" className="text-[11px] font-bold text-orange-700">
-                  Follow @{restaurant.instagramHandle}
-                </a>
-              )}
-              <p className="text-[11px] text-neutral-400 font-medium">
-                {orderSource === 'QUEUE_PREORDER'
-                  ? 'Dine-in Pre-order · Served when table is ready'
-                  : orderSource === 'TAKEAWAY'
-                  ? 'Takeaway Menu · Pick up at counter'
-                  : 'Order from this table. You pay, call a waiter, and review on the next screen.'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Link
-              href={`/r/${slug}/loyalty`}
-              aria-label="View stamp card"
-              title="Stamp card"
-              className="rounded-full border border-amber-200 bg-amber-50 p-2 text-amber-800 hover:bg-amber-100"
-            >
-              <Gift className="h-4 w-4" />
+      {/* Restaurant identity */}
+      <header className="mx-auto max-w-2xl px-4 pb-4 pt-4">
+        <div className="flex items-center justify-between gap-2">
+          {!isFixedTable ? <BackLink fallback={`/r/${slug}/join`} /> : <span />}
+          <div className="flex items-center gap-1.5">
+            <Link href={`/r/${slug}/loyalty`} className="press inline-flex h-9 items-center gap-1.5 rounded-full border border-ink-200 bg-white px-3 text-sm font-medium text-ink-700">
+              <Gift className="h-4 w-4 text-ember-600" aria-hidden /> Stamps
             </Link>
-            <button
-              onClick={() => setVegOnly(!vegOnly)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all border ${vegOnly
-                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                  : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-300'
-                }`}
-            >
-              <Leaf className="w-3.5 h-3.5" />
-              Veg Only
-            </button>
           </div>
         </div>
-
-        {/* Search Bar */}
-        <div className="max-w-2xl mx-auto px-4 pb-2.5">
-          <div className="relative flex items-center">
-            <Search className="w-4 h-4 text-neutral-400 absolute left-3 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search dishes, drinks, starters..."
-              className="w-full bg-neutral-100/80 border border-neutral-200/80 rounded-xl pl-9 pr-8 py-3 text-base focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all placeholder:text-neutral-400"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 text-neutral-400 hover:text-neutral-600 p-0.5"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
+        <div className="mt-4 flex items-start gap-3.5">
+          {restaurant?.logoUrl ? (
+            <img src={restaurant.logoUrl} alt="" className="h-14 w-14 shrink-0 rounded-2xl object-cover" />
+          ) : (
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-ink-900 font-display text-xl font-semibold text-white">
+              {(restaurant?.name || 'R')[0]}
+            </div>
+          )}
+          <div className="min-w-0">
+            <h1 className="text-[26px] font-semibold leading-tight">{restaurant?.name || 'Restaurant'}</h1>
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-ink-500">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-ink-900 px-2 py-0.5 text-xs font-medium text-white">{contextLabel}</span>
+              <span>
+                {orderSource === 'QUEUE_PREORDER'
+                  ? 'Served at your table'
+                  : orderSource === 'TAKEAWAY'
+                    ? 'Pick up at the counter'
+                    : 'Order here, pay when you’re done'}
+              </span>
+            </p>
+            {restaurant?.instagramHandle && (
+              <a href={`https://instagram.com/${restaurant.instagramHandle}`} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm text-ink-500 hover:text-ink-800">
+                @{restaurant.instagramHandle}
+              </a>
             )}
           </div>
-        </div>
-
-        {/* Horizontal Category Carousel */}
-        <div className="max-w-2xl mx-auto px-4 overflow-x-auto no-scrollbar flex items-center gap-2 py-2 border-t border-neutral-100">
-          <button
-            onClick={() => setSelectedCategory('ALL')}
-            className={`min-h-11 shrink-0 px-4 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all ${selectedCategory === 'ALL'
-                ? 'bg-orange-500 text-white shadow-xs'
-                : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200/80'
-              }`}
-          >
-            All Items ({allItems.length})
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => setSelectedCategory(cat.name)}
-              className={`min-h-11 shrink-0 px-4 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all ${selectedCategory === cat.name
-                  ? 'bg-orange-500 text-white shadow-xs'
-                  : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200/80'
-                }`}
-            >
-              {cat.name} ({cat.items?.length || 0})
-            </button>
-          ))}
         </div>
       </header>
 
-      {/* Queue Pre-order Info Banner */}
       {orderSource === 'QUEUE_PREORDER' && (
-        <div className="bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs text-amber-950">
-          <div className="max-w-2xl mx-auto flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-base">⏳</span>
-              <span>
-                {queueToken?.status === 'SEATED' ? (
-                  <>
-                    <strong>At your table{queueToken.table?.name ? ` ${queueToken.table.name}` : ''}.</strong> These items are added to the same bill.
-                  </>
-                ) : (
-                  <>
-                    <strong>Order while you wait.</strong> You go back to the queue after this, and the food is served at your table.
-                  </>
-                )}
-              </span>
-            </div>
-            <Link
-              href={`/r/${slug}/join`}
-              className="text-[11px] font-bold text-amber-800 underline hover:text-amber-950 shrink-0 ml-2"
-            >
-              Waitlist status
+        <div className="mx-auto max-w-2xl px-4 pb-3">
+          <div className="flex items-start gap-3 rounded-xl bg-marigold-50 px-4 py-3 text-sm text-marigold-900 ring-1 ring-marigold-200">
+            <Hourglass className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <p className="flex-1">
+              {queueToken?.status === 'SEATED'
+                ? `You’re at ${queueToken.table?.name ? `table ${queueToken.table.name}` : 'your table'}. New items join the same bill.`
+                : 'Order while you wait. The kitchen starts when you’re seated.'}
+            </p>
+            <Link href={`/r/${slug}/join`} className="shrink-0 font-medium underline underline-offset-4">
+              My place
             </Link>
           </div>
         </div>
       )}
 
-      {/* Menu Item Cards */}
-      <main className="max-w-2xl mx-auto space-y-3 p-4 pb-28">
+      {/* Sticky search + categories */}
+      <div className="sticky top-0 z-20 border-b border-ink-200 bg-ink-50/95 supports-[backdrop-filter]:bg-ink-50/85 supports-[backdrop-filter]:backdrop-blur">
+        <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 pt-3">
+          <label className="relative flex-1">
+            <span className="sr-only">Search the menu</span>
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" aria-hidden />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={`Search ${allItems.length} dishes`}
+              className="h-11 w-full rounded-xl border border-ink-200 bg-white pl-10 pr-9 text-base placeholder:text-ink-400 focus:border-ember-500 focus:outline-none focus:ring-2 focus:ring-ember-500/15"
+            />
+            {searchQuery && (
+              <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-ink-400 hover:text-ink-700">
+                <X className="h-4 w-4" aria-hidden />
+              </button>
+            )}
+          </label>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={vegOnly}
+            onClick={() => setVegOnly(!vegOnly)}
+            className={`press flex h-11 shrink-0 items-center gap-2 rounded-xl border px-3 text-sm font-medium ${vegOnly ? 'border-basil-600 bg-basil-50 text-basil-700' : 'border-ink-200 bg-white text-ink-700'}`}
+          >
+            <span className={`relative h-4 w-7 rounded-full transition-colors ${vegOnly ? 'bg-basil-600' : 'bg-ink-300'}`} aria-hidden>
+              <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-all ${vegOnly ? 'left-3.5' : 'left-0.5'}`} />
+            </span>
+            Veg
+          </button>
+        </div>
+        {!filtering && sections.length > 1 && (
+          <nav aria-label="Menu sections" className="scrollbar-none mx-auto flex max-w-2xl gap-1 overflow-x-auto px-4 py-2.5">
+            {sections.map((section) => (
+              <button
+                key={section.id}
+                type="button"
+                onClick={() => jumpTo(section.id)}
+                aria-current={selectedCategory === section.id ? 'true' : undefined}
+                className={`press shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium ${selectedCategory === section.id ? 'bg-ink-900 text-white' : 'text-ink-600 hover:bg-ink-100'}`}
+              >
+                {section.name}
+              </button>
+            ))}
+          </nav>
+        )}
+        {filtering && <div className="h-3" />}
+      </div>
+
+      <main className="mx-auto max-w-2xl px-4">
         {menuError ? (
-          <div role="alert" className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-800">
-            <p className="font-bold">We couldn’t load this menu.</p>
+          <div role="alert" className="mt-6 rounded-xl bg-red-50 p-5 text-sm text-red-800 ring-1 ring-red-200">
+            <p className="font-medium">We couldn’t load this menu.</p>
             <p className="mt-1">{menuError}</p>
             <button
               type="button"
@@ -443,451 +476,302 @@ export default function TableOrderPage() {
                 setMenuError('');
                 setMenuLoadAttempt((attempt) => attempt + 1);
               }}
-              className="mt-3 min-h-10 rounded-xl border border-red-200 bg-white px-4 font-bold text-red-800 hover:bg-red-100"
+              className="press mt-3 h-10 rounded-lg bg-white px-4 font-medium text-red-800 ring-1 ring-red-200"
             >
               Try again
             </button>
           </div>
         ) : filteredItems.length === 0 ? (
-          <div className="bg-white rounded-3xl p-10 text-center text-neutral-400 border border-neutral-100 shadow-xs mt-4">
-            <UtensilsCrossed className="w-10 h-10 text-neutral-300 mx-auto mb-2" />
-            <p className="font-bold text-neutral-700 text-sm">
-              {allItems.length === 0 ? 'The menu is being updated' : 'No dishes match these filters'}
-            </p>
-            <p className="text-xs text-neutral-400 mt-1">
-              {allItems.length === 0 ? 'Please check back soon or ask the restaurant for today’s menu.' : 'Try a different search or clear your filters.'}
-            </p>
-            {(searchQuery || vegOnly || selectedCategory !== 'ALL') && (
+          <div className="py-20 text-center">
+            <UtensilsCrossed className="mx-auto h-8 w-8 text-ink-300" aria-hidden />
+            <p className="mt-3 font-medium text-ink-800">{allItems.length === 0 ? 'The menu is being updated' : 'Nothing matches that'}</p>
+            <p className="mt-1 text-sm text-ink-500">{allItems.length === 0 ? 'Ask the staff for today’s menu.' : 'Try another word, or turn off Veg.'}</p>
+            {filtering && (
               <button
+                type="button"
                 onClick={() => {
                   setSearchQuery('');
                   setVegOnly(false);
-                  setSelectedCategory('ALL');
                 }}
-                className="mt-4 text-xs font-bold text-orange-600 hover:underline"
+                className="press mt-5 h-10 rounded-lg border border-ink-300 bg-white px-4 text-sm font-medium"
               >
-                Reset all filters
+                Show the full menu
               </button>
             )}
           </div>
+        ) : filtering ? (
+          <ul className="divide-y divide-ink-200">{filteredItems.map(renderItem)}</ul>
         ) : (
-          filteredItems.map((item) => {
-            const qty = getQuantity(item.id);
-            return (
-              <div
-                key={item.id}
-                className={`bg-white rounded-2xl p-4 border transition-all shadow-xs ${qty > 0 ? 'border-orange-300 ring-1 ring-orange-200/50' : 'border-neutral-200/70 hover:border-orange-200'
-                  }`}
-              >
-                <div className="flex items-start gap-3">
-                  {item.imageUrl ? (
-                    <button type="button" onClick={() => setDetailItem(item)} className="shrink-0">
-                      <img src={item.imageUrl} alt="" className="h-24 w-24 rounded-2xl object-cover" />
-                    </button>
-                  ) : (
-                    <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-300">
-                      <UtensilsCrossed className="h-6 w-6" />
-                    </div>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                      {/* Dietary Dot Indicator */}
-                      <span
-                        className={`w-4 h-4 rounded-md flex items-center justify-center border text-[8px] font-bold ${item.isVeg
-                            ? 'border-emerald-600 text-emerald-600 bg-emerald-50'
-                            : 'border-red-600 text-red-600 bg-red-50'
-                          }`}
-                        title={item.isVeg ? 'Vegetarian' : 'Non-Vegetarian'}
-                      >
-                        ●
-                      </span>
-                      <h3 className="font-bold text-neutral-950 text-base leading-snug">{item.name}</h3>
-                      {item.mostOrdered && (
-                        <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-orange-800">
-                          Most ordered
-                        </span>
-                      )}
-                      {item.badge && (
-                        <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-neutral-700">
-                          {item.badge}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="font-black text-base text-neutral-950 mb-1">
-                      ₹{Number(item.price).toFixed(2)}
-                    </div>
-
-                    {item.description && (
-                      <p className="line-clamp-2 pr-2 text-sm leading-5 text-neutral-600">
-                        {item.description}
-                      </p>
-                    )}
-                    {item.servedAs && <p className="mt-1 text-xs font-semibold text-neutral-700">Served: {item.servedAs}</p>}
-                    <button type="button" onClick={() => setDetailItem(item)} className="mt-2 text-xs font-bold text-orange-700">
-                      View dish details
-                    </button>
-
-                    <div className="flex items-center gap-3 mt-2 text-[11px] text-neutral-400">
-                      {item.prepTimeMinutes && (
-                        <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-neutral-400" />
-                          ~{item.prepTimeMinutes} mins
-                        </span>
-                      )}
-                      <span className="text-neutral-300">•</span>
-                      <span className="text-neutral-400">{item.categoryName}</span>
-                    </div>
-                  </div>
-
-                  {/* Add to Cart / Stepper Controller */}
-                  <div className="flex flex-col items-center justify-center shrink-0">
-                    {qty === 0 ? (
-                      <button
-                        onClick={() => addToCart(item)}
-                        className="flex min-h-11 items-center gap-1.5 rounded-xl border border-orange-200 bg-orange-50 px-4 text-sm font-extrabold text-orange-700 shadow-xs transition-all hover:border-orange-500 hover:bg-orange-500 hover:text-white active:scale-95"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        Add
-                      </button>
-                    ) : (
-                      <div className="flex min-h-11 items-center gap-1 rounded-xl bg-orange-500 px-1.5 text-white shadow-sm">
-                        <button
-                          onClick={() => removeFromCart(item.id)}
-                          className="flex h-9 w-9 items-center justify-center rounded font-bold hover:bg-orange-600"
-                          aria-label={`Decrease ${item.name} quantity`}
-                        >
-                          <Minus className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="w-5 text-center text-sm font-black">{qty}</span>
-                        <button
-                          onClick={() => addToCart(item)}
-                          className="flex h-9 w-9 items-center justify-center rounded font-bold hover:bg-orange-600"
-                          aria-label={`Increase ${item.name} quantity`}
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })
+          sections.map((section) => (
+            <section key={section.id} id={`cat-${section.id}`} className="scroll-mt-32 pt-6" data-category={section.id}>
+              <h2 className="flex items-baseline justify-between font-display text-xl font-semibold tracking-tightish">
+                {section.name}
+                <span className="font-sans text-sm font-normal text-ink-400">{section.items.length}</span>
+              </h2>
+              <ul className="divide-y divide-ink-200">{section.items.map(renderItem)}</ul>
+            </section>
+          ))
         )}
+        <p className="py-10 text-center text-xs text-ink-400">
+          Ordering by <span className="font-display font-semibold text-ink-500">QFast</span>
+        </p>
       </main>
 
-      {/* Floating Bottom Cart Bar */}
       {totalCount > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 p-4 bg-white/95 backdrop-blur-md border-t border-neutral-200 z-30 shadow-2xl animate-in slide-in-from-bottom-3 duration-200">
-          <div className="max-w-2xl mx-auto flex items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs font-bold text-neutral-500">
-                  {totalCount} {totalCount === 1 ? 'item' : 'items'}
-                </span>
-                <span className="text-neutral-300">•</span>
-                <span className="text-xs text-orange-600 font-bold">{orderContext}</span>
-              </div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-xl font-black text-neutral-900">₹{total.toFixed(2)}</span>
-                {taxAmount > 0 && <span className="text-[10px] text-neutral-400 font-medium">(incl. tax)</span>}
-              </div>
-            </div>
-
-            <button
-              onClick={() => setIsCartOpen(true)}
-              className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold px-6 py-3.5 rounded-2xl shadow-md transition-all flex items-center gap-2 text-sm active:scale-98"
-            >
-              <ShoppingBag className="w-4 h-4" />
-              <span>Review Order</span>
-              <ArrowRight className="w-4 h-4 ml-0.5" />
-            </button>
-          </div>
+        <div className="fixed inset-x-0 bottom-0 z-30 animate-slide-up px-3 pb-[max(env(safe-area-inset-bottom),12px)] pt-2">
+          <button
+            type="button"
+            onClick={() => setIsCartOpen(true)}
+            className="press mx-auto flex h-14 w-full max-w-2xl items-center justify-between rounded-2xl bg-ember-600 px-5 text-white shadow-xl hover:bg-ember-700"
+          >
+            <span className="text-left">
+              <span className="block text-xs text-ember-100">
+                {totalCount} {totalCount === 1 ? 'item' : 'items'} · {contextLabel}
+              </span>
+              <span className="tabular block font-display text-lg font-semibold leading-tight">₹{total.toFixed(2)}</span>
+            </span>
+            <span className="flex items-center gap-1.5 font-medium">
+              View order <ArrowRight className="h-4 w-4" aria-hidden />
+            </span>
+          </button>
         </div>
       )}
 
-      {/* Cart Drawer / Bottom Sheet */}
       {isCartOpen && (
-        <div className="fixed inset-0 bg-neutral-950/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-in slide-in-from-bottom-5 duration-200">
-            {/* Drawer Header */}
-            <div className="p-4 border-b border-neutral-100 flex items-center justify-between bg-neutral-50/50">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center">
-                  <ShoppingBag className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="font-extrabold text-neutral-900 text-sm">Review your order</h3>
-                  <p className="text-xs text-neutral-400">
-                    {restaurant?.name} • <span className="font-semibold text-neutral-700">{orderContext}</span>
-                  </p>
-                </div>
+        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+          <div className="absolute inset-0 animate-fade-in bg-ink-950/45" onClick={() => setIsCartOpen(false)} aria-hidden />
+          <div className="relative flex max-h-[92dvh] w-full max-w-lg animate-slide-up flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
+            <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-ink-200 sm:hidden" aria-hidden />
+            <div className="flex items-center justify-between px-5 pb-3 pt-3">
+              <div>
+                <h2 id="cart-title" className="font-display text-xl font-semibold tracking-tightish">Your order</h2>
+                <p className="text-sm text-ink-500">
+                  {restaurant?.name} · {contextLabel}
+                </p>
               </div>
-              <button
-                onClick={() => setIsCartOpen(false)}
-                className="w-8 h-8 rounded-full bg-neutral-100 text-neutral-500 hover:text-neutral-800 flex items-center justify-center text-sm font-bold transition-colors"
-              >
-                <X className="w-4 h-4" />
+              <button type="button" onClick={() => setIsCartOpen(false)} aria-label="Close" className="rounded-full p-2 text-ink-500 hover:bg-ink-100">
+                <X className="h-5 w-5" aria-hidden />
               </button>
             </div>
 
-            {/* Cart Items List */}
-            <div className="p-4 overflow-y-auto space-y-3 flex-1 divide-y divide-neutral-100">
-              {cart.map((item) => (
-                <div key={item.id} className="pt-2.5 first:pt-0 flex items-center justify-between gap-3">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className={`text-[8px] ${item.isVeg ? 'text-emerald-600' : 'text-red-600'}`}>●</span>
-                      <h4 className="font-bold text-xs text-neutral-800 leading-tight">{item.name}</h4>
+            <div className="flex-1 overflow-y-auto px-5 pb-5">
+              <ul className="divide-y divide-ink-100">
+                {cart.map((item) => (
+                  <li key={item.id} className="flex items-center gap-3 py-3">
+                    <VegMark veg={item.isVeg} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[15px] font-medium">{item.name}</p>
+                      <p className="tabular text-sm text-ink-500">₹{(item.price * item.quantity).toFixed(2)}</p>
                     </div>
-                    <span className="text-[11px] text-neutral-400 mt-0.5 block">
-                      ₹{item.price.toFixed(2)} × {item.quantity} = ₹{(item.price * item.quantity).toFixed(2)}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-2 bg-neutral-100 rounded-lg px-2 py-1">
-                      <button
-                        onClick={() => removeFromCart(item.id)}
-                        className="w-5 h-5 flex items-center justify-center text-neutral-600 hover:text-neutral-900 font-bold"
-                      >
-                        <Minus className="w-3 h-3" />
-                      </button>
-                      <span className="text-xs font-bold w-4 text-center">{item.quantity}</span>
-                      <button
-                        onClick={() => addToCart(item)}
-                        className="w-5 h-5 flex items-center justify-center text-neutral-600 hover:text-neutral-900 font-bold"
-                      >
-                        <Plus className="w-3 h-3" />
-                      </button>
+                    <div className="w-[104px]">
+                      <Stepper qty={item.quantity} name={item.name} onAdd={() => addToCart(item)} onRemove={() => removeFromCart(item.id)} compact />
                     </div>
-
-                    <button
-                      onClick={() => deleteFromCart(item.id)}
-                      className="text-neutral-300 hover:text-red-500 p-1 transition-colors"
-                      title="Remove item"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
+                    <button type="button" onClick={() => deleteFromCart(item.id)} className="rounded-md p-1.5 text-ink-300 hover:text-red-600" aria-label={`Remove ${item.name}`}>
+                      <Trash2 className="h-4 w-4" aria-hidden />
                     </button>
-                  </div>
-                </div>
-              ))}
+                  </li>
+                ))}
+              </ul>
 
-              {/* Order Info & Options Form */}
-              <form onSubmit={handlePlaceOrder} className="pt-4 space-y-3.5">
-                {/* Dining Option Toggle if not a fixed table QR code */}
+              <form onSubmit={handlePlaceOrder} className="mt-3 space-y-5">
                 {!isFixedTable && !isTakeawayParam && !queueToken && !tokenParam && (
-                  <div>
-                    <label className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1.5">
-                      Dining Type
-                    </label>
+                  <fieldset>
+                    <legend className="mb-2 text-sm font-medium text-ink-700">How are you eating?</legend>
                     <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setOrderSource('QUEUE_PREORDER')}
-                        className={`p-2.5 rounded-2xl border text-left text-xs transition-all ${
-                          orderSource === 'QUEUE_PREORDER'
-                            ? 'border-orange-500 bg-orange-50/70 text-orange-900 shadow-2xs'
-                            : 'border-neutral-200 text-neutral-600 bg-white hover:border-neutral-300'
-                        }`}
-                      >
-                        <div className="font-bold text-neutral-900 flex items-center gap-1.5">
-                          <span>⏳ Dine-in Pre-order</span>
-                        </div>
-                        <span className="text-[10px] text-neutral-500 block mt-0.5">
-                          Waiting in queue / for table
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setOrderSource('TAKEAWAY')}
-                        className={`p-2.5 rounded-2xl border text-left text-xs transition-all ${
-                          orderSource === 'TAKEAWAY'
-                            ? 'border-orange-500 bg-orange-50/70 text-orange-900 shadow-2xs'
-                            : 'border-neutral-200 text-neutral-600 bg-white hover:border-neutral-300'
-                        }`}
-                      >
-                        <div className="font-bold text-neutral-900 flex items-center gap-1.5">
-                          <span>🛍️ Takeaway / Parcel</span>
-                        </div>
-                        <span className="text-[10px] text-neutral-500 block mt-0.5">
-                          Pick up & pack to go
-                        </span>
-                      </button>
+                      {[
+                        { value: 'QUEUE_PREORDER' as const, icon: Hourglass, title: 'Dine in', hint: 'Served when you’re seated' },
+                        { value: 'TAKEAWAY' as const, icon: ShoppingBag, title: 'Takeaway', hint: 'Packed at the counter' },
+                      ].map((option) => {
+                        const Icon = option.icon;
+                        const active = orderSource === option.value;
+                        return (
+                          <button
+                            key={option.value}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setOrderSource(option.value)}
+                            className={`press rounded-xl border p-3 text-left ${active ? 'border-ember-500 bg-ember-50' : 'border-ink-200 bg-white'}`}
+                          >
+                            <Icon className={`h-4 w-4 ${active ? 'text-ember-600' : 'text-ink-400'}`} aria-hidden />
+                            <span className="mt-2 block text-sm font-medium">{option.title}</span>
+                            <span className="block text-xs text-ink-500">{option.hint}</span>
+                          </button>
+                        );
+                      })}
                     </div>
-                  </div>
+                  </fieldset>
                 )}
 
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="order-customer-name" className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1">
-                      Your name{orderSource === 'TABLE_QR' ? ' *' : ''}
-                    </label>
-                    <input
-                      id="order-customer-name"
-                      type="text"
-                      autoComplete="name"
-                      required={orderSource === 'TABLE_QR'}
-                      value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
-                      placeholder="e.g. Priya Sharma"
-                      className="w-full border border-neutral-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 focus:outline-hidden"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="order-customer-phone" className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1">
-                      Mobile number{orderSource === 'TABLE_QR' ? ' *' : ''}
-                    </label>
-                    <input
-                      id="order-customer-phone"
-                      type="tel"
-                      autoComplete="tel"
-                      required={orderSource === 'TABLE_QR'}
-                      value={customerPhone}
-                      onChange={(e) => setCustomerPhone(e.target.value)}
-                      placeholder="10-digit mobile"
-                      inputMode="numeric"
-                      maxLength={14}
-                      className="w-full border border-neutral-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 focus:outline-hidden"
-                    />
-                  </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <GuestField id="order-customer-name" label={`Your name${orderSource === 'TABLE_QR' ? '' : ' (optional)'}`}>
+                    <input id="order-customer-name" type="text" autoComplete="name" required={orderSource === 'TABLE_QR'} value={customerName} onChange={(e) => setCustomerName(e.target.value)} className={guestInput} />
+                  </GuestField>
+                  <GuestField id="order-customer-phone" label={`Mobile${orderSource === 'TABLE_QR' ? '' : ' (optional)'}`} hint="Your stamps are saved to this number">
+                    <input id="order-customer-phone" type="tel" autoComplete="tel" inputMode="numeric" maxLength={14} required={orderSource === 'TABLE_QR'} value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} className={guestInput} />
+                  </GuestField>
                 </div>
+                <GuestField id="order-instructions" label="Notes for the kitchen (optional)">
+                  <textarea id="order-instructions" rows={2} value={specialInstructions} onChange={(e) => setSpecialInstructions(e.target.value)} placeholder="Allergies, spice level…" className={`${guestInput} h-auto resize-none py-2.5`} />
+                </GuestField>
 
-                <div>
-                  <label htmlFor="order-instructions" className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1">
-                    Special instructions or allergies
-                  </label>
-                  <textarea
-                    id="order-instructions"
-                    rows={2}
-                    value={specialInstructions}
-                    onChange={(e) => setSpecialInstructions(e.target.value)}
-                    placeholder="e.g. Medium spicy, no garlic, extra napkins"
-                    className="w-full resize-y border border-neutral-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 focus:outline-hidden"
-                  />
-                </div>
-
-                {/* Optional Tip Selector */}
-                <div>
-                  <label className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1.5 flex items-center justify-between">
-                    <span>Add Staff Tip (Optional)</span>
-                    {tipAmount > 0 && <span className="text-orange-600 font-bold">+₹{tipAmount}</span>}
-                  </label>
+                <fieldset>
+                  <legend className="mb-2 text-sm font-medium text-ink-700">Tip the team (optional)</legend>
                   <div className="grid grid-cols-4 gap-2">
                     {[0, 5, 10, 15].map((pct) => (
                       <button
                         key={pct}
                         type="button"
+                        aria-pressed={tipPercentage === pct}
                         onClick={() => setTipPercentage(pct)}
-                        className={`py-1.5 text-xs font-bold rounded-xl border transition-all ${tipPercentage === pct
-                            ? 'bg-orange-50 border-orange-500 text-orange-700 shadow-2xs'
-                            : 'bg-white border-neutral-200 text-neutral-600 hover:border-neutral-300'
-                          }`}
+                        className={`press h-10 rounded-lg border text-sm font-medium ${tipPercentage === pct ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-200 bg-white text-ink-700'}`}
                       >
-                        {pct === 0 ? 'No Tip' : `${pct}%`}
+                        {pct === 0 ? 'None' : `${pct}%`}
                       </button>
                     ))}
                   </div>
-                </div>
+                </fieldset>
 
-                <p className="rounded-2xl bg-amber-50 px-3 py-3 text-xs leading-5 text-amber-950">
-                  {orderSource === 'QUEUE_PREORDER'
-                    ? 'This stays on your visit. You pay by UPI, cash, or card after you are seated. Adding more items makes the bill due again.'
-                    : 'The bill stays due until you or the counter record UPI, cash, or card. Adding more items makes a paid bill due again.'}
-                </p>
-
-                {/* Detailed Bill Breakdown */}
-                <div className="bg-neutral-50 rounded-2xl p-3.5 border border-neutral-100 text-xs space-y-1.5">
-                  <div className="flex justify-between text-neutral-500">
-                    <span>Subtotal</span>
-                    <span>₹{subtotal.toFixed(2)}</span>
+                <dl className="space-y-1.5 border-t border-dashed border-ink-200 pt-4 text-sm">
+                  <div className="flex justify-between text-ink-600">
+                    <dt>Items</dt>
+                    <dd className="tabular">₹{subtotal.toFixed(2)}</dd>
                   </div>
-                  <div className="flex justify-between text-neutral-500">
-                    <span>Tax</span>
-                    <span>₹{taxAmount.toFixed(2)}</span>
+                  <div className="flex justify-between text-ink-600">
+                    <dt>Tax</dt>
+                    <dd className="tabular">₹{taxAmount.toFixed(2)}</dd>
                   </div>
                   {tipAmount > 0 && (
-                    <div className="flex justify-between text-neutral-500">
-                      <span>Staff Tip</span>
-                      <span>₹{tipAmount.toFixed(2)}</span>
+                    <div className="flex justify-between text-ink-600">
+                      <dt>Tip</dt>
+                      <dd className="tabular">₹{tipAmount.toFixed(2)}</dd>
                     </div>
                   )}
-                  <div className="flex justify-between font-black text-sm text-neutral-900 pt-2 border-t border-neutral-200">
-                    <span>Grand Total</span>
-                    <span>₹{total.toFixed(2)}</span>
+                  <div className="flex justify-between pt-1 font-display text-lg font-semibold">
+                    <dt>To pay</dt>
+                    <dd className="tabular">₹{total.toFixed(2)}</dd>
                   </div>
-                </div>
+                </dl>
+                <p className="text-xs leading-5 text-ink-500">
+                  {orderSource === 'QUEUE_PREORDER'
+                    ? 'Nothing is charged now. Pay by UPI, cash or card after you’re seated.'
+                    : 'Nothing is charged now. Pay by UPI, cash or card when you’re done — the restaurant confirms the final bill.'}
+                </p>
 
                 {error && (
-                  <div className="bg-red-50 text-red-600 p-3 rounded-xl text-xs font-semibold border border-red-200">
+                  <p role="alert" className="rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-700">
                     {error}
-                  </div>
+                  </p>
                 )}
-
-                <button
-                  type="submit"
-                  disabled={placingOrder}
-                  className="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 disabled:opacity-50 text-white font-extrabold py-3.5 rounded-2xl transition-all shadow-md text-sm mt-1 flex items-center justify-center gap-2"
-                >
-                  {placingOrder ? (
-                    <span>{orderSource === 'QUEUE_PREORDER' ? 'Saving your pre-order…' : 'Sending to Kitchen…'}</span>
-                  ) : (
-                    <>
-                      <span>
-                        {orderSource === 'QUEUE_PREORDER'
-                          ? `Add to pre-order (₹${total.toFixed(2)})`
-                          : orderSource === 'TAKEAWAY'
-                            ? `Place takeaway order (₹${total.toFixed(2)})`
-                            : `Place order (₹${total.toFixed(2)})`}
-                      </span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
+                <button type="submit" disabled={placingOrder} className="press flex w-full items-center justify-center gap-2 rounded-xl bg-ember-600 py-3.5 text-[15px] font-medium text-white hover:bg-ember-700 disabled:opacity-60">
+                  {placingOrder
+                    ? orderSource === 'QUEUE_PREORDER'
+                      ? 'Saving your order…'
+                      : 'Sending to the kitchen…'
+                    : orderSource === 'QUEUE_PREORDER'
+                      ? 'Add to my pre-order'
+                      : orderSource === 'TAKEAWAY'
+                        ? 'Place takeaway order'
+                        : 'Send to the kitchen'}
+                  {!placingOrder && <ArrowRight className="h-4 w-4" aria-hidden />}
                 </button>
               </form>
             </div>
           </div>
         </div>
       )}
+
       {detailItem && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-neutral-950/50 p-4 sm:items-center">
-          <div className="w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl">
-            {detailItem.imageUrl && (
-              <img src={detailItem.imageUrl} alt="" className="h-48 w-full object-cover" />
-            )}
-            <div className="p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-xl font-black">{detailItem.name}</h2>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {detailItem.mostOrdered && <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-orange-800">Most ordered</span>}
-                    {detailItem.badge && <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-neutral-700">{detailItem.badge}</span>}
-                  </div>
-                  <p className="mt-1 text-sm font-bold">₹{Number(detailItem.price).toFixed(0)}</p>
-                </div>
-                <button type="button" onClick={() => setDetailItem(null)} className="rounded-full bg-neutral-100 p-2">
-                  <X className="h-4 w-4" />
-                </button>
+        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="dish-title">
+          <div className="absolute inset-0 animate-fade-in bg-ink-950/45" onClick={() => setDetailItem(null)} aria-hidden />
+          <div className="relative w-full max-w-md animate-slide-up overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
+            {detailItem.imageUrl && <img src={detailItem.imageUrl} alt="" className="h-56 w-full object-cover" />}
+            <button type="button" onClick={() => setDetailItem(null)} aria-label="Close" className="absolute right-3 top-3 rounded-full bg-white/95 p-2 text-ink-700 shadow">
+              <X className="h-4 w-4" aria-hidden />
+            </button>
+            <div className="p-5 pb-[max(env(safe-area-inset-bottom),20px)]">
+              <div className="flex items-center gap-2">
+                <VegMark veg={detailItem.isVeg} />
+                {detailItem.mostOrdered && <span className="text-xs font-medium text-ember-600">Most ordered</span>}
+                {detailItem.prepTimeMinutes && (
+                  <span className="inline-flex items-center gap-1 text-xs text-ink-500">
+                    <Clock className="h-3 w-3" aria-hidden /> ~{detailItem.prepTimeMinutes} min
+                  </span>
+                )}
               </div>
-              {detailItem.description && <p className="mt-3 text-sm leading-6 text-neutral-600">{detailItem.description}</p>}
-              <p className="mt-3 rounded-2xl bg-orange-50 px-3 py-3 text-sm font-semibold text-orange-950">
-                {detailItem.servedAs ? `How it’s served: ${detailItem.servedAs}` : 'The kitchen will confirm how this dish is served.'}
-              </p>
+              <h2 id="dish-title" className="mt-2 text-2xl font-semibold">{detailItem.name}</h2>
+              <p className="tabular mt-1 text-lg">₹{Number(detailItem.price).toFixed(0)}</p>
+              {detailItem.description && <p className="mt-3 text-[15px] leading-6 text-ink-600">{detailItem.description}</p>}
+              <p className="mt-3 text-sm text-ink-500">{detailItem.servedAs ? `Served: ${detailItem.servedAs}` : 'Ask the staff how this dish is served.'}</p>
               <button
                 type="button"
                 onClick={() => {
                   addToCart(detailItem);
                   setDetailItem(null);
                 }}
-                className="mt-4 w-full rounded-2xl bg-orange-500 py-3 text-sm font-black text-white"
+                className="press mt-5 h-12 w-full rounded-xl bg-ember-600 text-[15px] font-medium text-white hover:bg-ember-700"
               >
-                Add to order
+                Add to order · ₹{Number(detailItem.price).toFixed(0)}
               </button>
             </div>
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+const guestInput =
+  'h-11 w-full rounded-lg border border-ink-200 bg-white px-3 text-base text-ink-900 placeholder:text-ink-400 focus:border-ember-500 focus:outline-none focus:ring-2 focus:ring-ember-500/15';
+
+function GuestField({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink-700">
+        {label}
+      </label>
+      {children}
+      {hint && <p className="mt-1 text-xs text-ink-400">{hint}</p>}
+    </div>
+  );
+}
+
+/** Indian food-labelling mark: green square-and-dot for veg, red for non-veg. */
+function VegMark({ veg }: { veg: boolean }) {
+  return (
+    <span
+      role="img"
+      aria-label={veg ? 'Vegetarian' : 'Non-vegetarian'}
+      className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border-[1.5px] ${veg ? 'border-basil-600' : 'border-red-700'}`}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${veg ? 'bg-basil-600' : 'bg-red-700'}`} />
+    </span>
+  );
+}
+
+function Stepper({ qty, name, onAdd, onRemove, compact }: { qty: number; name: string; onAdd: () => void; onRemove: () => void; compact?: boolean }) {
+  if (qty === 0) {
+    return (
+      <button
+        type="button"
+        onClick={onAdd}
+        aria-label={`Add ${name}`}
+        className="press flex h-9 w-full items-center justify-center rounded-lg border border-ink-200 bg-white text-sm font-semibold uppercase tracking-wide text-ember-600 shadow-md hover:border-ember-300"
+      >
+        Add
+      </button>
+    );
+  }
+  return (
+    <div className={`flex h-9 w-full items-center justify-between rounded-lg bg-ember-600 text-white ${compact ? '' : 'shadow-md'}`}>
+      <button type="button" onClick={onRemove} aria-label={`One less ${name}`} className="flex h-9 w-9 items-center justify-center rounded-l-lg hover:bg-ember-700">
+        <Minus className="h-3.5 w-3.5" aria-hidden />
+      </button>
+      <span key={qty} className="tabular animate-tick text-sm font-semibold" aria-live="polite">
+        {qty}
+      </span>
+      <button type="button" onClick={onAdd} aria-label={`One more ${name}`} className="flex h-9 w-9 items-center justify-center rounded-r-lg hover:bg-ember-700">
+        <Plus className="h-3.5 w-3.5" aria-hidden />
+      </button>
     </div>
   );
 }

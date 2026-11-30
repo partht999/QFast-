@@ -1179,7 +1179,7 @@ export default function DashboardQueuePage() {
             )}
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
+              <label className="block text-xs font-medium text-gray-500 mb-2">
                 Tables with at least {selectedTokenForSeat.partySize || 1} seats
               </label>
               <div className="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto p-1">

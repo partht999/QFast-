@@ -67,46 +67,36 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ toasts, showToast, success, error, warning, info, dismiss }}>
       {children}
-      {/* Toast Viewport */}
+      {/* Toasts: quiet ink notices. Bottom-centre on phones, bottom-right on desktop. */}
       <div
         aria-live="polite"
-        className="fixed bottom-4 right-4 z-50 flex max-w-sm w-full flex-col gap-2 pointer-events-none px-4 sm:px-0"
+        className="pointer-events-none fixed inset-x-0 bottom-20 z-[60] flex flex-col items-center gap-2 px-4 sm:inset-x-auto sm:bottom-5 sm:right-5 sm:items-end sm:px-0 md:bottom-5"
       >
         {toasts.map((toast) => {
           const icons = {
-            success: <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />,
-            error: <XCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />,
-            warning: <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />,
-            info: <Info className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />,
+            success: <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-basil-300" aria-hidden />,
+            error: <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-300" aria-hidden />,
+            warning: <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-marigold-300" aria-hidden />,
+            info: <Info className="mt-0.5 h-4 w-4 shrink-0 text-ember-300" aria-hidden />,
           };
-
-          const borders = {
-            success: 'border-emerald-200 bg-white shadow-emerald-500/10',
-            error: 'border-red-200 bg-white shadow-red-500/10',
-            warning: 'border-amber-200 bg-white shadow-amber-500/10',
-            info: 'border-blue-200 bg-white shadow-blue-500/10',
-          };
-
           return (
             <div
               key={toast.id}
-              role="status"
-              className={`pointer-events-auto flex items-start gap-3 rounded-2xl border p-3.5 shadow-xl transition-all duration-200 animate-in fade-in slide-in-from-bottom-3 ${borders[toast.type]}`}
+              role={toast.type === 'error' ? 'alert' : 'status'}
+              className="pointer-events-auto flex w-full max-w-sm animate-rise-in items-start gap-2.5 rounded-xl bg-ink-900 px-3.5 py-3 text-white shadow-xl ring-1 ring-white/10"
             >
               {icons[toast.type]}
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-bold text-gray-900 leading-snug">{toast.title}</p>
-                {toast.message && (
-                  <p className="text-[11px] text-gray-500 mt-0.5 leading-relaxed">{toast.message}</p>
-                )}
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium leading-snug">{toast.title}</p>
+                {toast.message && <p className="mt-0.5 text-xs leading-relaxed text-ink-300">{toast.message}</p>}
               </div>
               <button
                 type="button"
                 onClick={() => dismiss(toast.id)}
-                aria-label="Close notification"
-                className="text-gray-400 hover:text-gray-600 p-0.5 rounded-lg transition-colors shrink-0"
+                aria-label="Dismiss"
+                className="-mr-1 shrink-0 rounded-md p-1 text-ink-400 transition-colors hover:bg-white/10 hover:text-white"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="h-3.5 w-3.5" aria-hidden />
               </button>
             </div>
           );

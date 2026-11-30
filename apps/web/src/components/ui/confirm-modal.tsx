@@ -83,7 +83,7 @@ export function ConfirmModal({
         <div className="flex items-start gap-4 mb-4">
           {icons[variant]}
           <div className="flex-1 min-w-0 pt-0.5">
-            <h3 id="confirm-modal-title" className="text-base font-extrabold text-gray-900 leading-tight">
+            <h3 id="confirm-modal-title" className="text-base font-semibold text-gray-900 leading-tight">
               {title}
             </h3>
             <p className="text-xs text-gray-500 mt-1 leading-relaxed">{description}</p>

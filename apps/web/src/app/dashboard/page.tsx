@@ -4,20 +4,18 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
-  Download,
-  RefreshCw,
-  Copy,
-  Check,
-  ExternalLink,
-  Users,
-  ChefHat,
-  UtensilsCrossed,
-  DollarSign,
   ArrowRight,
-  QrCode,
-  X,
+  Boxes,
+  Check,
+  ChefHat,
+  Copy,
+  Download,
+  ExternalLink,
+  Plus,
   Receipt,
-  Clock,
+  RefreshCw,
+  ShoppingBag,
+  Users,
 } from 'lucide-react';
 import { getApiUrl } from '@/lib/api';
 import { lineName } from '@/lib/order-line';
@@ -25,10 +23,12 @@ import { downloadQrCode, generateQrDataUrl } from '@/lib/qr';
 import { getBusinessPublicPath, isFoodBusiness } from '@/lib/business-links';
 import { describePayments } from '@/lib/payment';
 import { BUSINESS_TYPES } from '@/lib/business-types';
-import { useOverlayHistory } from '@/components/navigation-memory';
 import { VisitBill } from '@/components/visit-bill';
 import { useToast } from '@/components/ui/toast';
-import { EmptyState } from '@/components/ui/empty-state';
+import { Dialog } from '@/components/ui/dialog';
+import { Badge, Button, Empty, ErrorNotice, Panel, PanelHeader, Skeleton } from '@/components/ui/primitives';
+import { StatusBadge } from '@/components/orders/order-actions';
+import { money } from '@/lib/format';
 import { TodayReport, TodayReportData } from '@/components/today-report';
 
 export default function DashboardPage() {
@@ -49,7 +49,6 @@ export default function DashboardPage() {
   const isFetching = useRef(false);
   const router = useRouter();
   const toast = useToast();
-  useOverlayHistory(Boolean(selectedOrderDetails), () => setSelectedOrderDetails(null));
 
   const apiUrl = getApiUrl();
 
@@ -181,503 +180,301 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-full items-center justify-center px-4 py-20">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-2 border-brand-500 border-t-transparent mx-auto mb-3" />
-          <p className="text-sm text-gray-500">Loading your organization...</p>
+      <div className="mx-auto w-full max-w-6xl space-y-5" aria-busy="true" aria-label="Loading overview">
+        <Skeleton className="h-9 w-64" />
+        <Skeleton className="h-28" />
+        <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
+          <Skeleton className="h-80" />
+          <Skeleton className="h-80" />
         </div>
       </div>
     );
   }
 
+  const whereLabel = (order: any) =>
+    order.table?.name
+      ? order.table.name
+      : order.source === 'QUEUE_PREORDER' || order.queueToken
+        ? `Queue #${order.queueToken?.tokenNumber || ''}`
+        : order.serviceType === 'DELIVERY'
+          ? 'Delivery'
+          : 'Takeaway';
+  const occupancy = stats?.totalTables > 0 ? Math.round((stats.occupiedTables / stats.totalTables) * 100) : 0;
+  const greeting = (() => {
+    const hour = new Date().getHours();
+    return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  })();
+
   return (
     <div className="mx-auto w-full max-w-6xl">
       {error && (
-        <div
-          role="alert"
-          className="mb-5 flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <p>{error}</p>
-          <button
-            type="button"
-            onClick={() => void fetchDashboardData()}
-            disabled={refreshing}
-            className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-3 font-semibold transition-colors hover:bg-red-100 disabled:opacity-60"
-          >
-            <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} />
-            Try again
-          </button>
+        <div className="mb-5">
+          <ErrorNotice message={error} onRetry={() => void fetchDashboardData()} />
         </div>
       )}
 
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="ui-title">
-            {foodBusiness ? 'Restaurant overview' : 'Business overview'}
-          </h1>
-          <p className="ui-copy">
-            {foodBusiness
-              ? "Your service status, today's activity, and recent orders."
-              : "Your organization’s queue status and customer flow."}
+      {businesses.length === 0 ? (
+        <div className="mx-auto max-w-xl py-16 text-center">
+          <h1 className="text-3xl font-semibold">Welcome to QFast</h1>
+          <p className="mt-3 text-[15px] leading-7 text-fg-muted">
+            Create your business profile to open a live queue. Restaurants also get the point of sale, kitchen screen, tables and stock. Setup takes about two minutes.
           </p>
+          <Link href="/dashboard/onboarding" className="press mt-7 inline-flex h-12 items-center gap-2 rounded-lg bg-ink-900 px-5 text-[15px] font-medium text-white hover:bg-ink-800">
+            Set up your business <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
         </div>
-        <div className="flex items-center gap-3">
-          {lastUpdated && (
-            <span className="text-xs text-gray-500" aria-live="polite">
-              Updated {lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={() => void fetchDashboardData()}
-            disabled={refreshing}
-            className="ui-btn-secondary"
-          >
-            <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} />
-            Refresh
-          </button>
-        </div>
-      </div>
-
-      <div>
-        {businesses.length === 0 ? (
-          /* Empty State - No Business */
-          <EmptyState
-            emoji="⚡"
-            title="Welcome to Qfast"
-            description="Create your business profile to open a live queue. Clinics, salons, labs, service centres, and restaurants each get a public join page and a staff board."
-            tip="Setup takes under 2 minutes and unlocks real-time queue management."
-            actionLabel="Start Quick Setup Wizard"
-            actionHref="/dashboard/onboarding"
-            className="my-10"
-          />
-        ) : (
-          /* Full Operations Hub */
-          <div className="space-y-6">
-            {/* Business Status & QR Standee Hero Card */}
-            <div className="bg-gradient-to-br from-neutral-900 via-neutral-900 to-neutral-800 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-neutral-800 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 relative overflow-hidden">
-              <div className="relative z-10 max-w-xl">
-                <div className="flex items-center gap-2.5 mb-2">
-                  <span className="text-[11px] uppercase tracking-wider font-extrabold px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30">
-                    {BUSINESS_TYPES.find((type) => type.value === selectedBusiness?.type)?.label || 'Business'}
-                  </span>
-                  <Link href="/dashboard/billing" className="text-xs text-neutral-400 hover:text-white">
-                    Plan: <strong className="text-white uppercase font-bold">{selectedBusiness?.subscriptions?.[0]?.plan?.name || 'Free'}</strong>
-                    {selectedBusiness?.subscriptions?.[0]?.status === 'TRIALING' && selectedBusiness?.subscriptions?.[0]?.trialEndsAt && (
-                      <span className="ml-2 text-orange-300">
-                        free until {new Date(selectedBusiness.subscriptions[0].trialEndsAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                      </span>
-                    )}
-                  </Link>
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                  {selectedBusiness?.name}
-                </h2>
-                <p className="text-xs text-neutral-300 mt-2 leading-relaxed">
-                  {foodBusiness
-                    ? 'Place this at your entrance so guests can join the live queue, follow their place in line, and pre-order before they are seated.'
-                    : 'Place this at your entrance so people can join the live queue and follow their place in line.'}
-                </p>
-                <div className="flex flex-wrap items-center gap-2 mt-4 text-xs font-mono text-neutral-400">
-                  <span>Slug:</span>
-                  <span className="bg-neutral-800 text-neutral-200 px-2 py-0.5 rounded-md border border-neutral-700">
-                    {selectedBusiness?.slug}
-                  </span>
-                </div>
-              </div>
-
-              {/* QR Standee Action Box */}
-              <div className="relative z-10 flex flex-col sm:flex-row items-center gap-4 bg-white/5 backdrop-blur-md p-4 rounded-2xl border border-white/10 w-full lg:w-auto">
-                <div className="flex flex-col items-center gap-2 bg-white rounded-2xl p-3 text-center shadow-md">
-                  {entranceQrDataUrl ? (
-                    <img
-                      src={entranceQrDataUrl}
-                      alt={`Queue QR code for ${selectedBusiness?.name || 'your organization'}`}
-                      className="h-32 w-32 rounded-lg bg-white object-contain"
-                    />
-                  ) : (
-                    <div className="flex h-32 w-32 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-500">
-                      Generating QR…
-                    </div>
-                  )}
-                  <span className="text-[11px] font-extrabold text-neutral-900 uppercase tracking-wider">
-                    Entrance QR
-                  </span>
-                </div>
-
-                <div className="flex flex-col gap-2 w-full sm:w-44">
-                  <button
-                    type="button"
-                    onClick={() => void handleDownloadEntranceQr()}
-                    disabled={!entranceQrDataUrl || qrDownloading}
-                    className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 px-3 text-xs font-bold text-white transition-all shadow-md shadow-orange-500/20 disabled:opacity-50 active:scale-98"
-                  >
-                    <Download size={14} />
-                    {qrDownloading ? 'Downloading…' : 'Download PNG'}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => void handleCopyLink()}
-                    className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 px-3 text-xs font-bold text-white transition-all border border-white/10 active:scale-98"
-                  >
-                    {copiedLink ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
-                    {copiedLink ? 'Link Copied!' : 'Copy Guest Link'}
-                  </button>
-
-                  <a
-                    href={getBusinessPublicPath(selectedBusiness?.slug, selectedBusiness?.type)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 px-3 text-xs font-bold text-neutral-300 transition-all border border-neutral-700 text-center"
-                  >
-                    <span>Test Guest Page</span>
-                    <ExternalLink size={12} />
-                  </a>
-                </div>
-              </div>
+      ) : (
+        <>
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-sm text-fg-subtle">
+                {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
+              </p>
+              <h1 className="mt-1 text-2xl font-semibold leading-tight sm:text-[28px]">
+                {greeting}, {selectedBusiness?.name}
+              </h1>
             </div>
-
-            {/* Live Stats Grid */}
-            <div className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${foodBusiness ? 'xl:grid-cols-4' : 'xl:grid-cols-2'} sm:gap-4`}>
-              {/* Stat 1: Queue */}
-              <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs flex flex-col justify-between">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-gray-500">Live Waitlist</span>
-                  <div className="w-8 h-8 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
-                    <Users className="w-4 h-4" />
-                  </div>
-                </div>
-                <div>
-                  <div className="text-2xl font-black text-gray-900 sm:text-3xl flex items-baseline gap-1.5">
-                    <span>{stats?.waitingQueueCount ?? 0}</span>
-                    <span className="text-xs font-bold text-gray-400">{foodBusiness ? 'parties' : 'waiting'}</span>
-                  </div>
-                  <p className="text-xs text-gray-500 mt-1">
-                    {foodBusiness ? 'Currently in line for a table' : 'Currently waiting to be called'}
-                  </p>
-                </div>
-                <Link
-                  href="/dashboard/queue"
-                  className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-orange-600 hover:text-orange-700 pt-2 border-t border-gray-50"
-                >
-                  <span>Open queue board</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-
+            <div className="flex items-center gap-2">
+              {lastUpdated && (
+                <span className="hidden text-xs text-fg-subtle sm:inline" aria-live="polite">
+                  Updated {lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </span>
+              )}
+              <Button size="sm" variant="ghost" onClick={() => void fetchDashboardData()} disabled={refreshing} aria-label="Refresh">
+                <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden />
+              </Button>
               {foodBusiness && (
-                <>
-                  {/* Stat 2: Kitchen */}
-                  <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs flex flex-col justify-between">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-gray-500">Kitchen Active</span>
-                      <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                        <ChefHat className="w-4 h-4" />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-2xl font-black text-gray-900 sm:text-3xl flex items-baseline gap-1.5">
-                        <span>{stats?.activeOrdersCount ?? 0}</span>
-                        <span className="text-xs font-bold text-gray-400">tickets</span>
-                      </div>
-                      <p className="text-xs text-gray-500 mt-1">Pending and cooking in kitchen</p>
-                    </div>
-                    <Link
-                      href="/dashboard/kds"
-                      className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700 pt-2 border-t border-gray-50"
-                    >
-                      <span>Open kitchen display</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-
-                  {/* Stat 3: Table Occupancy */}
-                  <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs flex flex-col justify-between">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-gray-500">Table Occupancy</span>
-                      <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                        <UtensilsCrossed className="w-4 h-4" />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-2xl font-black text-gray-900 sm:text-3xl flex items-baseline gap-1.5">
-                        <span>{stats?.occupiedTables ?? 0}</span>
-                        <span className="text-xs font-bold text-gray-400">/ {stats?.totalTables ?? 0} tables</span>
-                      </div>
-                      <div className="w-full bg-gray-100 rounded-full h-1.5 mt-2 overflow-hidden">
-                        <div
-                          className="bg-emerald-500 h-1.5 rounded-full transition-all duration-500"
-                          style={{
-                            width: `${
-                              stats?.totalTables > 0
-                                ? Math.min(100, Math.round((stats.occupiedTables / stats.totalTables) * 100))
-                                : 0
-                            }%`,
-                          }}
-                        />
-                      </div>
-                      <p className="text-[11px] text-gray-400 mt-1">
-                        {stats?.totalTables > 0
-                          ? `${Math.round((stats.occupiedTables / stats.totalTables) * 100)}% dining floor utilized`
-                          : 'No tables added yet'}
-                      </p>
-                    </div>
-                    <Link
-                      href="/dashboard/tables"
-                      className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-emerald-600 hover:text-emerald-700 pt-2 border-t border-gray-50"
-                    >
-                      <span>Manage tables</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-
-                  {/* Stat 4: Today's Revenue */}
-                  <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs flex flex-col justify-between">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-gray-500">Today's Revenue</span>
-                      <div className="w-8 h-8 rounded-xl bg-green-50 text-green-600 flex items-center justify-center">
-                        <DollarSign className="w-4 h-4" />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-2xl font-black text-green-600 sm:text-3xl">
-                        ₹{Number(stats?.todayRevenue ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                      </div>
-                      <p className="text-xs text-gray-500 mt-1">
-                        {stats?.todayCompletedOrders ?? 0} served &amp; completed orders
-                      </p>
-                    </div>
-                    <span className="mt-3 text-[11px] text-gray-400 pt-2 border-t border-gray-50 block">
-                      Auto-increments upon ticket completion
-                    </span>
-                  </div>
-                </>
+                <Link href="/dashboard/pos" className="press inline-flex h-9 items-center gap-2 rounded-control bg-accent px-3.5 text-sm font-medium text-white hover:bg-accent-hover">
+                  <Plus className="h-4 w-4" aria-hidden /> New order
+                </Link>
               )}
             </div>
+          </div>
 
-            {today && <TodayReport report={today} foodBusiness={foodBusiness} />}
-
-            {/* Recent Orders Stream */}
+          {/* Today, in one strip */}
+          <Panel className="grid grid-cols-2 divide-line sm:grid-cols-3 lg:grid-cols-5 lg:divide-x">
             {foodBusiness && (
-              <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-xs">
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <h3 className="text-base font-extrabold text-gray-900">Today's Order Stream</h3>
-                    <p className="text-xs text-gray-500">Click any order to view full ticket items and customer notes</p>
-                  </div>
-                  <Link
-                    href="/dashboard/kds"
-                    className="text-xs font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1"
-                  >
-                    <span>Kitchen Display</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
+              <Metric label="Sales today" value={money(stats?.todayRevenue ?? 0)} hint={`${stats?.todayCompletedOrders ?? 0} bills closed`} strong />
+            )}
+            {foodBusiness && <Metric label="Orders today" value={stats?.todayTotalOrders ?? 0} hint={`${stats?.activeOrdersCount ?? 0} still open`} href="/dashboard/orders" />}
+            <Metric label={foodBusiness ? 'Waiting for a table' : 'Waiting now'} value={stats?.waitingQueueCount ?? 0} hint={foodBusiness ? 'parties in the queue' : 'people in the queue'} href="/dashboard/queue" />
+            {foodBusiness && (
+              <Metric
+                label="Tables in use"
+                value={`${stats?.occupiedTables ?? 0}/${stats?.totalTables ?? 0}`}
+                hint={stats?.totalTables ? `${occupancy}% of the floor` : 'No tables yet'}
+                href="/dashboard/tables"
+                bar={occupancy}
+              />
+            )}
+            {foodBusiness && <Metric label="In the kitchen" value={stats?.activeOrdersCount ?? 0} hint="tickets open" href="/dashboard/kds" />}
+          </Panel>
 
-                {!stats?.recentOrders || stats.recentOrders.length === 0 ? (
-                  <EmptyState
-                    emoji="🧾"
-                    title="No orders placed yet today"
-                    description="When customers scan table or entrance QR codes to order dishes, live tickets will appear here and in your Kitchen Display."
-                    tip="You can test placing an order by clicking 'Test Guest Page' above."
-                    className="py-8"
+          <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_320px]">
+            <div className="min-w-0 space-y-5">
+              {foodBusiness && (
+                <Panel>
+                  <PanelHeader
+                    title="Latest orders"
+                    description="The ten most recent bills. Open one for its items and bill."
+                    actions={
+                      <Link href="/dashboard/orders" className="inline-flex items-center gap-1 text-sm font-medium text-fg-muted hover:text-fg">
+                        All orders <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                      </Link>
+                    }
                   />
-                ) : (
-                  <div className="divide-y divide-gray-100">
-                    {stats.recentOrders.map((order: any) => (
-                      <div
-                        key={order.id}
-                        onClick={() => setSelectedOrderDetails(order)}
-                        className="py-3 px-2 rounded-xl hover:bg-gray-50/80 transition-colors cursor-pointer flex items-center justify-between text-xs"
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center font-bold text-xs shrink-0">
-                            <Receipt className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-extrabold text-gray-900">
-                                #{order.id.slice(-6).toUpperCase()}
-                              </span>
-                              {order.table?.name ? (
-                                <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold px-2 py-0.5 rounded-full text-[10px]">
-                                  🍽️ {order.table.name}
-                                </span>
-                              ) : order.source === 'QUEUE_PREORDER' || order.queueToken ? (
-                                <span className="bg-amber-50 text-amber-800 border border-amber-200 font-semibold px-2 py-0.5 rounded-full text-[10px]">
-                                  ⏳ Queue #{order.queueToken?.tokenNumber || ''} Pre-order
-                                </span>
-                              ) : (
-                                <span className="bg-purple-50 text-purple-800 border border-purple-200 font-semibold px-2 py-0.5 rounded-full text-[10px]">
-                                  🛍️ Takeaway
-                                </span>
-                              )}
-                              <span
-                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                                  order.status === 'COMPLETED'
-                                    ? 'bg-green-100 text-green-800'
-                                    : order.status === 'READY'
-                                    ? 'bg-blue-100 text-blue-800'
-                                    : 'bg-orange-100 text-orange-800'
-                                }`}
-                              >
-                                {order.status}
-                              </span>
-                              <span
-                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                                  describePayments(order.payments, Number(order.totalAmount || 0)).paid
-                                    ? 'bg-emerald-50 text-emerald-800'
-                                    : 'bg-amber-50 text-amber-800'
-                                }`}
-                              >
-                                {describePayments(order.payments, Number(order.totalAmount || 0)).paid ? 'Paid' : 'Due'}
-                              </span>
-                            </div>
-                            <p className="text-gray-400 mt-0.5 flex items-center gap-2">
-                              <span>{order.customerName || 'Diner'}</span>
-                              <span>•</span>
-                              <span>{order.items?.length || 0} items</span>
-                              <span>•</span>
-                              <span className="flex items-center gap-1">
-                                <Clock className="w-3 h-3" />
+                  {!stats?.recentOrders?.length ? (
+                    <Empty
+                      icon={<Receipt className="h-7 w-7" />}
+                      title="No orders yet today"
+                      description="Orders from the POS, table QR codes and the takeaway link appear here as they come in."
+                      action={
+                        <Link href="/dashboard/pos" className="text-sm font-medium text-accent-hover hover:underline">
+                          Take the first order
+                        </Link>
+                      }
+                    />
+                  ) : (
+                    <ul className="divide-y divide-line">
+                      {stats.recentOrders.map((order: any) => {
+                        const paid = describePayments(order.payments, Number(order.totalAmount || 0)).paid;
+                        const closed = ['COMPLETED', 'CANCELLED', 'REJECTED'].includes(order.status);
+                        return (
+                          <li key={order.id}>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedOrderDetails(order)}
+                              className="flex w-full items-center gap-4 px-4 py-3 text-left transition-colors hover:bg-surface-2/60"
+                            >
+                              <span className="w-12 shrink-0 text-xs tabular text-fg-subtle">
                                 {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                               </span>
-                            </p>
-                          </div>
-                        </div>
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-sm font-medium text-fg">
+                                  {whereLabel(order)}
+                                  <span className="font-normal text-fg-subtle"> · {order.customerName || 'Guest'}</span>
+                                </span>
+                                <span className="block text-xs text-fg-subtle">
+                                  {order.items?.length || 0} items · #{order.id.slice(-6).toUpperCase()}
+                                </span>
+                              </span>
+                              <StatusBadge status={order.status} />
+                              <span className="hidden w-14 sm:block">
+                                {!['CANCELLED', 'REJECTED'].includes(order.status) && (
+                                  <Badge tone={paid ? 'success' : closed ? 'neutral' : 'accent'}>{paid ? 'Paid' : 'Due'}</Badge>
+                                )}
+                              </span>
+                              <span className="tabular w-24 shrink-0 text-right text-sm font-medium">{money(order.totalAmount)}</span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </Panel>
+              )}
+              {today && <TodayReport report={today} foodBusiness={foodBusiness} />}
+            </div>
 
-                        <div className="text-right shrink-0">
-                          <span className="font-black text-sm text-gray-900 block">
-                            ₹{Number(order.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                          </span>
-                          <span className="text-[11px] text-orange-600 font-semibold hover:underline">
-                            Inspect ticket →
-                          </span>
-                        </div>
-                      </div>
-                    ))}
+            <aside className="space-y-5">
+              {foodBusiness && (
+                <Panel className="p-2">
+                  <p className="px-2 pb-1 pt-1.5 text-xs font-medium text-fg-subtle">Go to</p>
+                  {[
+                    { href: '/dashboard/pos', icon: ShoppingBag, label: 'Point of sale', hint: 'Take an order' },
+                    { href: '/dashboard/kds', icon: ChefHat, label: 'Kitchen screen', hint: 'Live tickets' },
+                    { href: '/dashboard/queue', icon: Users, label: 'Queue board', hint: 'Call the next party' },
+                    { href: '/dashboard/inventory', icon: Boxes, label: 'Inventory', hint: 'Stock and purchases' },
+                  ].map(({ href, icon: Icon, label, hint }) => (
+                    <Link key={href} href={href} className="group flex items-center gap-3 rounded-control px-2 py-2 transition-colors hover:bg-surface-2">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-control bg-surface-2 text-fg-muted group-hover:bg-white group-hover:text-accent">
+                        <Icon className="h-4 w-4" aria-hidden />
+                      </span>
+                      <span className="flex-1">
+                        <span className="block text-sm font-medium">{label}</span>
+                        <span className="block text-xs text-fg-subtle">{hint}</span>
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 text-fg-subtle transition-transform group-hover:translate-x-0.5" aria-hidden />
+                    </Link>
+                  ))}
+                </Panel>
+              )}
+
+              <Panel>
+                <PanelHeader title="Entrance QR" description="Print it for the door. Guests join the queue from it." />
+                <div className="flex items-center gap-4 p-4">
+                  <div className="shrink-0 rounded-control border border-line bg-white p-1.5">
+                    {entranceQrDataUrl ? (
+                      <img src={entranceQrDataUrl} alt={`Queue QR code for ${selectedBusiness?.name || 'your business'}`} className="h-24 w-24" />
+                    ) : (
+                      <Skeleton className="h-24 w-24" />
+                    )}
                   </div>
-                )}
-              </div>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                    <Button size="sm" variant="primary" onClick={() => void handleDownloadEntranceQr()} disabled={!entranceQrDataUrl} loading={qrDownloading}>
+                      <Download className="h-3.5 w-3.5" aria-hidden /> Download
+                    </Button>
+                    <Button size="sm" onClick={() => void handleCopyLink()}>
+                      {copiedLink ? <Check className="h-3.5 w-3.5 text-success" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
+                      {copiedLink ? 'Copied' : 'Copy link'}
+                    </Button>
+                    <a
+                      href={getBusinessPublicPath(selectedBusiness?.slug, selectedBusiness?.type)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex h-8 items-center justify-center gap-1.5 text-xs font-medium text-fg-muted hover:text-fg"
+                    >
+                      Open guest page <ExternalLink className="h-3 w-3" aria-hidden />
+                    </a>
+                  </div>
+                </div>
+                {qrError && <p className="px-4 pb-3 text-xs text-danger">{qrError}</p>}
+              </Panel>
+
+              <Link href="/dashboard/billing" className="block rounded-panel border border-dashed border-line-strong px-4 py-3 text-sm text-fg-muted transition-colors hover:border-ink-400 hover:text-fg">
+                <span className="font-medium text-fg">{selectedBusiness?.subscriptions?.[0]?.plan?.name || 'Free'} plan</span>
+                {selectedBusiness?.subscriptions?.[0]?.status === 'TRIALING' && selectedBusiness?.subscriptions?.[0]?.trialEndsAt
+                  ? ` · trial until ${new Date(selectedBusiness.subscriptions[0].trialEndsAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`
+                  : ''}
+                <span className="block text-xs text-fg-subtle">
+                  {BUSINESS_TYPES.find((type) => type.value === selectedBusiness?.type)?.label || 'Business'} · /{selectedBusiness?.slug}
+                </span>
+              </Link>
+            </aside>
+          </div>
+        </>
+      )}
+
+      <Dialog
+        open={Boolean(selectedOrderDetails)}
+        onClose={() => setSelectedOrderDetails(null)}
+        title={selectedOrderDetails ? `Order #${selectedOrderDetails.id.slice(-6).toUpperCase()}` : 'Order'}
+        description={
+          selectedOrderDetails
+            ? `${whereLabel(selectedOrderDetails)} · ${selectedOrderDetails.customerName || 'Guest'} · ${new Date(selectedOrderDetails.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`
+            : undefined
+        }
+        footer={
+          selectedOrderDetails && (
+            <Link href="/dashboard/orders" className="text-sm font-medium text-fg-muted hover:text-fg">
+              Open in Orders to take payment or make changes
+            </Link>
+          )
+        }
+      >
+        {selectedOrderDetails && (
+          <div className="space-y-4">
+            {selectedOrderDetails.specialInstructions && (
+              <p className="rounded-control bg-warning-soft px-3 py-2 text-sm text-warning">Note: {selectedOrderDetails.specialInstructions}</p>
             )}
+            <VisitBill
+              title="Bill"
+              businessName={selectedBusiness?.name}
+              address={selectedBusiness?.address}
+              phone={selectedBusiness?.phone}
+              gstin={selectedBusiness?.gstin}
+              logoUrl={selectedBusiness?.logoUrl}
+              billNo={selectedOrderDetails.id.slice(-6).toUpperCase()}
+              detail={whereLabel(selectedOrderDetails)}
+              downloadName={`invoice-${selectedOrderDetails.id.slice(-6)}`}
+              lines={(selectedOrderDetails.items || []).map((item: any) => ({
+                id: item.id,
+                name: lineName(item.menuItem?.name, item.addons),
+                quantity: item.quantity,
+                amount: Number(item.totalPrice || item.unitPrice * item.quantity || 0),
+                note: item.specialNote,
+              }))}
+              subtotal={Number(selectedOrderDetails.subtotal || 0)}
+              tax={Number(selectedOrderDetails.taxAmount || 0)}
+              total={Number(selectedOrderDetails.totalAmount || 0)}
+              payments={selectedOrderDetails.payments || []}
+            />
           </div>
         )}
-      </div>
-
-      {/* Order Detail Modal */}
-      {selectedOrderDetails && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
-        >
-          <div
-            className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center">
-                  <Receipt className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-extrabold text-base text-gray-900">
-                    Order Ticket #{selectedOrderDetails.id.slice(-6).toUpperCase()}
-                  </h3>
-                  <p className="text-xs text-gray-500">
-                    {new Date(selectedOrderDetails.createdAt).toLocaleString([], {
-                      month: 'short',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedOrderDetails(null)}
-                className="text-gray-400 hover:text-gray-600 p-1.5 rounded-xl hover:bg-gray-100 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 text-xs">
-              <div className="rounded-2xl bg-gray-50 p-3">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Where</span>
-                <span className="font-bold text-gray-900">
-                  {selectedOrderDetails.table?.name
-                    ? `Table ${selectedOrderDetails.table.name}`
-                    : selectedOrderDetails.source === 'QUEUE_PREORDER'
-                    ? `Queue #${selectedOrderDetails.queueToken?.tokenNumber || ''}`
-                    : 'Takeaway'}
-                </span>
-              </div>
-              <div className="rounded-2xl bg-gray-50 p-3">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Guest</span>
-                <span className="font-bold text-gray-900">
-                  {selectedOrderDetails.customerName || 'Guest'}
-                  {selectedOrderDetails.customerPhone ? ` · ${selectedOrderDetails.customerPhone}` : ''}
-                </span>
-              </div>
-              <div className="rounded-2xl bg-gray-50 p-3">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Kitchen</span>
-                <span className="font-bold text-orange-600">{selectedOrderDetails.status}</span>
-              </div>
-            </div>
-
-            {selectedOrderDetails.specialInstructions && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                <span className="font-bold">Note: </span>
-                {selectedOrderDetails.specialInstructions}
-              </div>
-            )}
-
-            <div className="max-h-[60vh] overflow-y-auto">
-              <VisitBill
-                title="Invoice"
-                businessName={selectedBusiness?.name}
-                address={selectedBusiness?.address}
-                phone={selectedBusiness?.phone}
-                gstin={selectedBusiness?.gstin}
-                logoUrl={selectedBusiness?.logoUrl}
-                billNo={selectedOrderDetails.id.slice(-6).toUpperCase()}
-                detail={
-                  selectedOrderDetails.table?.name
-                    ? `Table ${selectedOrderDetails.table.name}`
-                    : selectedOrderDetails.source === 'QUEUE_PREORDER'
-                    ? `Queue #${selectedOrderDetails.queueToken?.tokenNumber || ''}`
-                    : 'Takeaway'
-                }
-                downloadName={`invoice-${selectedOrderDetails.id.slice(-6)}`}
-                lines={(selectedOrderDetails.items || []).map((item: any) => ({
-                  id: item.id,
-                  name: lineName(item.menuItem?.name, item.addons),
-                  quantity: item.quantity,
-                  amount: Number(item.totalPrice || item.unitPrice * item.quantity || 0),
-                  note: item.specialNote,
-                }))}
-                subtotal={Number(selectedOrderDetails.subtotal || 0)}
-                tax={Number(selectedOrderDetails.taxAmount || 0)}
-                total={Number(selectedOrderDetails.totalAmount || 0)}
-                payments={selectedOrderDetails.payments || []}
-              />
-            </div>
-
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => setSelectedOrderDetails(null)}
-                className="rounded-xl bg-gray-100 px-4 py-2 text-xs font-bold text-gray-700 hover:bg-gray-200"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      </Dialog>
     </div>
+  );
+}
+
+function Metric({ label, value, hint, href, strong, bar }: { label: string; value: React.ReactNode; hint?: string; href?: string; strong?: boolean; bar?: number }) {
+  const body = (
+    <>
+      <p className="text-xs text-fg-subtle">{label}</p>
+      <p className="tabular mt-1.5 truncate font-display text-[22px] font-semibold leading-none tracking-tightish text-fg sm:text-[26px]">{value}</p>
+      {bar !== undefined && (
+        <span className="mt-2.5 block h-1 overflow-hidden rounded-full bg-surface-2" aria-hidden>
+          <span className="block h-full rounded-full bg-basil-500 transition-all" style={{ width: `${bar}%` }} />
+        </span>
+      )}
+      {hint && <p className="mt-2 text-xs text-fg-subtle">{hint}</p>}
+    </>
+  );
+  const base = `block min-w-0 border-b border-line px-4 py-4 last:border-b-0 sm:px-5 lg:border-b-0 ${strong ? 'col-span-2 sm:col-span-1' : ''}`;
+  return href ? (
+    <Link href={href} className={`${base} transition-colors hover:bg-surface-2/60`}>
+      {body}
+    </Link>
+  ) : (
+    <div className={base}>{body}</div>
   );
 }

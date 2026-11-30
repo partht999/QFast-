@@ -80,8 +80,8 @@ export function GuestVisitActions({
   return (
     <div className="space-y-3 rounded-3xl border border-neutral-200 bg-white p-4 text-left">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-bold uppercase tracking-wider text-neutral-500">Payment</p>
-        <p className={`text-sm font-black ${payment.paid ? 'text-emerald-700' : 'text-amber-800'}`}>
+        <p className="text-xs font-medium text-neutral-500">Payment</p>
+        <p className={`text-sm font-semibold ${payment.paid ? 'text-emerald-700' : 'text-amber-800'}`}>
           {payment.label}{dueLabel ? ` · ${dueLabel}` : ''}
         </p>
       </div>

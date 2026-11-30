@@ -12,16 +12,16 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'accent';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-fg text-white hover:bg-fg/90 disabled:bg-fg/40',
-  accent: 'bg-accent text-accent-fg hover:bg-accent-hover disabled:bg-accent/40',
-  secondary: 'border border-line-strong bg-surface text-fg hover:bg-surface-2 disabled:text-fg-subtle',
+  primary: 'bg-ink-900 text-white shadow-sm hover:bg-ink-800 disabled:bg-ink-900/35',
+  accent: 'bg-accent text-accent-fg shadow-[inset_0_-1px_0_rgb(0_0_0/0.12)] hover:bg-accent-hover disabled:bg-accent/40',
+  secondary: 'border border-line-strong bg-surface text-fg shadow-sm hover:border-ink-400 hover:bg-ink-50 disabled:text-fg-subtle',
   ghost: 'text-fg-muted hover:bg-surface-2 hover:text-fg disabled:text-fg-subtle',
   danger: 'border border-danger/30 bg-surface text-danger hover:bg-danger-soft disabled:opacity-50',
 };
 const sizes: Record<ButtonSize, string> = {
   sm: 'h-8 px-2.5 text-xs gap-1.5',
   md: 'h-9 px-3.5 text-sm gap-2',
-  lg: 'h-12 px-5 text-base gap-2',
+  lg: 'h-12 px-5 text-[15px] gap-2',
 };
 
 export const Button = forwardRef<
@@ -34,7 +34,7 @@ export const Button = forwardRef<
       type={type}
       disabled={disabled || loading}
       className={cx(
-        'inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-control font-medium transition-colors disabled:cursor-not-allowed',
+        'press inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-control font-medium disabled:cursor-not-allowed disabled:active:scale-100',
         variants[variant],
         sizes[size],
         className,
@@ -134,7 +134,7 @@ export function Badge({ tone = 'neutral', className, children }: { tone?: Tone; 
 
 export function Panel({ className, children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx('rounded-panel border border-line bg-surface shadow-panel', className)} {...rest}>
+    <div className={cx('animate-rise-in rounded-panel border border-line bg-surface shadow-panel', className)} {...rest}>
       {children}
     </div>
   );
@@ -156,7 +156,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-xl font-semibold tracking-tight text-fg">{title}</h1>
+        <h1 className="text-2xl font-semibold text-fg">{title}</h1>
         {description && <p className="mt-1 max-w-2xl text-sm text-fg-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -245,7 +245,7 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
   return (
     <div className="min-w-0">
       <p className="text-xs text-fg-subtle">{label}</p>
-      <p className={cx('tabular mt-1 text-lg font-semibold', tone === 'danger' ? 'text-danger' : tone === 'warning' ? 'text-warning' : 'text-fg')}>{value}</p>
+      <p className={cx('tabular mt-1 font-display text-xl font-semibold tracking-tightish', tone === 'danger' ? 'text-danger' : tone === 'warning' ? 'text-warning' : 'text-fg')}>{value}</p>
       {hint && <p className="mt-0.5 text-xs text-fg-subtle">{hint}</p>}
     </div>
   );

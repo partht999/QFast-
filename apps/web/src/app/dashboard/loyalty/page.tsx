@@ -153,7 +153,7 @@ export default function LoyaltyManagementPage() {
           <p className="text-xs font-bold uppercase tracking-wide text-gray-500">What guests collect</p>
           <div className="mt-3 flex flex-wrap gap-2" aria-hidden="true">
             {Array.from({ length: previewCount }).map((_, index) => (
-              <span key={index} className="flex h-9 w-9 items-center justify-center rounded-full border border-orange-200 bg-orange-50 text-xs font-black text-orange-700">
+              <span key={index} className="flex h-9 w-9 items-center justify-center rounded-full border border-orange-200 bg-orange-50 text-xs font-semibold text-orange-700">
                 {index + 1}
               </span>
             ))}
@@ -210,7 +210,7 @@ export default function LoyaltyManagementPage() {
         {guest && (
           <div className="mt-5 rounded-2xl border border-orange-100 bg-orange-50/60 p-4">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-black text-slate-900">
+              <p className="text-sm font-semibold text-slate-900">
                 {filled} of {goal}
               </p>
               <p className={`text-xs font-bold ${filled >= goal ? 'text-emerald-700' : 'text-orange-800'}`}>
@@ -224,7 +224,7 @@ export default function LoyaltyManagementPage() {
               {Array.from({ length: goal }).map((_, index) => (
                 <span
                   key={index}
-                  className={`flex h-11 w-11 items-center justify-center rounded-full border text-sm font-black ${
+                  className={`flex h-11 w-11 items-center justify-center rounded-full border text-sm font-semibold ${
                     index < filled ? 'border-orange-500 bg-orange-500 text-white' : 'border-white bg-white text-slate-300'
                   }`}
                 >

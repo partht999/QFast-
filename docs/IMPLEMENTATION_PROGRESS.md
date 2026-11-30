@@ -34,6 +34,9 @@ Living tracker. Statuses: Not started · In progress · Completed · Blocked. La
 | 26 | Sales reports | Reports | P1 | Not started | | | R-5 |
 | 27 | Migrate legacy pages to design system | Web | P1 | Not started | | | R-6 |
 | 28 | httpOnly cookie sessions | Auth | P0 | Not started | | | R-3 |
+| 29 | QFast identity: palette (paper/ink/ember/basil), Bricolage Grotesque + Instrument Sans, motion, ticket motif | Web | P1 | Completed | `tailwind.config.ts`, `globals.css`, `app/layout.tsx`, `components/ticket.tsx`, `docs/DESIGN_SYSTEM.md` | Type check, production build, visual review | — |
+| 30 | Redesign: landing, auth, guest menu/ordering, guest queue ticket, order tracking, Overview | Web | P1 | Completed | `app/page.tsx`, `components/auth-shell.tsx`, `app/r/[slug]/**`, `app/dashboard/page.tsx` | Browser review at phone and desktop widths | Desktop review limited by pane width during this session |
+| 31 | Consistency pass on remaining pages (weights, labels, gradients, emoji, dark heroes, dialogs as bottom sheets, toasts) | Web | P2 | Completed | 27 files via codemod + marketing pages | Type check, build | Layouts of Queue board, Menu editor, Tables, Reviews, Loyalty, Settings, Staff, Onboarding, Reports unchanged (restyled only) |
 
 ## Test results (this session)
 

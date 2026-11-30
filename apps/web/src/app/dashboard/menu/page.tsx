@@ -395,7 +395,7 @@ export default function MenuManagementPage() {
                         : 'text-gray-500 hover:text-gray-800'
                     }`}
                   >
-                    {mode === 'ALL' ? 'All Diets' : mode === 'VEG' ? '🟢 Veg' : '🔴 Non-Veg'}
+                    {mode === 'ALL' ? 'All' : mode === 'VEG' ? 'Veg' : 'Non-veg'}
                   </button>
                 ))}
               </div>
@@ -458,7 +458,7 @@ export default function MenuManagementPage() {
                 <div className="flex items-center justify-between border-b border-gray-100 pb-3 flex-wrap gap-2">
                   <div className="flex items-center gap-2.5">
                     <Layers className="w-4 h-4 text-orange-600" />
-                    <h3 className="text-base font-black text-gray-900">{cat.name}</h3>
+                    <h3 className="text-base font-semibold text-gray-900">{cat.name}</h3>
                     <span className="text-xs bg-gray-100 text-gray-600 font-bold px-2.5 py-0.5 rounded-full">
                       {cat.items?.length || 0}
                     </span>
@@ -515,7 +515,7 @@ export default function MenuManagementPage() {
                             {item.badge && <span className="shrink-0 rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-orange-800">{item.badge}</span>}
                           </div>
 
-                          <span className="block text-base font-extrabold text-gray-950">
+                          <span className="block text-base font-semibold text-gray-950">
                             ₹{Number(item.price).toFixed(2)}
                           </span>
 
@@ -579,7 +579,7 @@ export default function MenuManagementPage() {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
           <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-              <h3 className="font-extrabold text-base text-gray-900">Add Category</h3>
+              <h3 className="font-semibold text-base text-gray-900">Add Category</h3>
               <button
                 onClick={() => setShowCategoryModal(false)}
                 className="text-gray-400 hover:text-gray-600 p-1 rounded-lg"
@@ -590,7 +590,7 @@ export default function MenuManagementPage() {
 
             <form onSubmit={handleCreateCategory} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">
+                <label className="block text-xs font-medium text-gray-500 mb-1.5">
                   Category Name
                 </label>
                 <input
@@ -629,7 +629,7 @@ export default function MenuManagementPage() {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
           <div className="max-h-[90vh] w-full max-w-md space-y-4 overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-              <h3 className="font-extrabold text-base text-gray-900">
+              <h3 className="font-semibold text-base text-gray-900">
                 {editingItem ? 'Edit Dish' : 'Add New Dish'}
               </h3>
               <button
@@ -643,7 +643,7 @@ export default function MenuManagementPage() {
             <form onSubmit={handleSaveItem} className="space-y-3.5">
               {!editingItem && (
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">
+                  <label className="block text-xs font-medium text-gray-500 mb-1">
                     Category *
                   </label>
                   <select
@@ -661,7 +661,7 @@ export default function MenuManagementPage() {
               )}
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">
+                <label className="block text-xs font-medium text-gray-500 mb-1">
                   Dish Name *
                 </label>
                 <input
@@ -676,7 +676,7 @@ export default function MenuManagementPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">
+                  <label className="block text-xs font-medium text-gray-500 mb-1">
                     Price (₹) *
                   </label>
                   <input
@@ -690,7 +690,7 @@ export default function MenuManagementPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">
+                  <label className="block text-xs font-medium text-gray-500 mb-1">
                     Prep Time (min)
                   </label>
                   <input
@@ -704,7 +704,7 @@ export default function MenuManagementPage() {
               </div>
 
               <div>
-                <label htmlFor="item-tax-rate" className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">
+                <label htmlFor="item-tax-rate" className="block text-xs font-medium text-gray-500 mb-1">
                   GST / tax (%)
                 </label>
                 <input
@@ -723,7 +723,7 @@ export default function MenuManagementPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">
+                <label className="block text-xs font-medium text-gray-500 mb-1">
                   Dietary Classification
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -736,7 +736,7 @@ export default function MenuManagementPage() {
                         : 'border-gray-200 text-gray-600 bg-white'
                     }`}
                   >
-                    <span>🟢</span>
+                    <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-[3px] border-[1.5px] border-basil-600" aria-hidden><span className="h-1.5 w-1.5 rounded-full bg-basil-600" /></span>
                     <span>Vegetarian</span>
                   </button>
                   <button
@@ -748,14 +748,14 @@ export default function MenuManagementPage() {
                         : 'border-gray-200 text-gray-600 bg-white'
                     }`}
                   >
-                    <span>🔴</span>
+                    <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-[3px] border-[1.5px] border-red-700" aria-hidden><span className="h-1.5 w-1.5 rounded-full bg-red-700" /></span>
                     <span>Non-Vegetarian</span>
                   </button>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">
+                <label className="block text-xs font-medium text-gray-500 mb-1">
                   Description / Ingredients (Optional)
                 </label>
                 <textarea
@@ -767,7 +767,7 @@ export default function MenuManagementPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">How it’s served</label>
+                <label className="block text-xs font-medium text-gray-500 mb-1">How it’s served</label>
                 <input
                   value={itemForm.servedAs}
                   onChange={(e) => setItemForm({ ...itemForm, servedAs: e.target.value })}
@@ -776,7 +776,7 @@ export default function MenuManagementPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-gray-500">Tag</label>
+                <label className="mb-1 block text-xs font-medium text-gray-500">Tag</label>
                 <select
                   value={itemForm.badge}
                   onChange={(event) => setItemForm({ ...itemForm, badge: event.target.value })}

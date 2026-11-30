@@ -76,7 +76,7 @@ export function Dialog({
   const width = size === 'sm' ? 'max-w-sm' : size === 'lg' ? 'max-w-3xl' : 'max-w-lg';
   return createPortal(
     <div className="fixed inset-0 z-50">
-      <div className="absolute inset-0 bg-fg/30" aria-hidden onClick={onClose} />
+      <div className="absolute inset-0 animate-fade-in bg-ink-950/40" aria-hidden onClick={onClose} />
       <div
         ref={panel}
         role="dialog"
@@ -86,13 +86,18 @@ export function Dialog({
         className={cx(
           'absolute flex flex-col bg-surface shadow-overlay focus:outline-none',
           variant === 'drawer'
-            ? 'inset-y-0 right-0 w-full max-w-xl border-l border-line'
-            : cx('left-1/2 top-1/2 max-h-[90vh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-panel border border-line', width),
+            ? 'inset-y-0 right-0 w-full max-w-xl animate-slide-in-right border-l border-line'
+            : cx(
+                // Phones: a bottom sheet within thumb reach. Larger screens: a centred dialog.
+                'inset-x-0 bottom-0 max-h-[92dvh] animate-slide-up rounded-t-2xl border-t border-line pb-[env(safe-area-inset-bottom)]',
+                'sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[88vh] sm:w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:animate-pop-in sm:rounded-panel sm:border sm:pb-0',
+                width,
+              ),
         )}
       >
         <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-base font-semibold text-fg">
+            <h2 id={titleId} className="font-display text-lg font-semibold tracking-tightish text-fg">
               {title}
             </h2>
             {description && <p className="mt-0.5 text-sm text-fg-subtle">{description}</p>}

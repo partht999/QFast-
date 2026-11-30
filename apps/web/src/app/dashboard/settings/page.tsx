@@ -275,7 +275,7 @@ export default function SettingsPage() {
           }}
           className="ui-card space-y-4 p-5"
         >
-          <h2 className="text-lg font-black text-neutral-950">Order webhooks</h2>
+          <h2 className="text-lg font-semibold text-neutral-950">Order webhooks</h2>
           <p className="text-sm text-neutral-500">
             These secrets accept orders you forward yourself. This is not a live Swiggy or Zomato connection. Each item name and price has to match a dish already on your menu. Send them to <span className="font-mono text-xs">/api/v1/orders/public/partner/your-slug</span>.
           </p>
@@ -294,7 +294,7 @@ export default function SettingsPage() {
       )}
 
       <form onSubmit={changePassword} className="ui-card space-y-4 p-5">
-        <h2 className="text-lg font-black text-neutral-950">Password</h2>
+        <h2 className="text-lg font-semibold text-neutral-950">Password</h2>
         <label className="block text-sm font-semibold text-neutral-800">
           Current password
           <input type="password" required minLength={8} value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} className="ui-field mt-1" />

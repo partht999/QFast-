@@ -105,10 +105,10 @@ export function PlanBoard() {
   return (
     <div className="space-y-6">
       <section className="rounded-3xl border border-neutral-200 bg-white p-5">
-        <p className="text-xs font-bold uppercase tracking-wider text-neutral-500">Current plan</p>
+        <p className="text-xs font-medium text-neutral-500">Current plan</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-black text-neutral-950">{current?.name || 'No plan yet'}</h2>
+            <h2 className="text-2xl font-semibold text-neutral-950">{current?.name || 'No plan yet'}</h2>
             <p className="mt-1 text-sm font-semibold text-neutral-600">{statusLabel(current?.status || '')}</p>
           </div>
           {timing && <p className="max-w-sm text-sm leading-6 text-neutral-600">{timing}</p>}
@@ -125,14 +125,14 @@ export function PlanBoard() {
               className={`flex flex-col rounded-3xl border bg-white p-5 ${selected ? 'border-orange-400 shadow-sm' : 'border-neutral-200'}`}
             >
               <div className="flex items-center justify-between gap-3">
-                <h3 className="text-xl font-black text-neutral-950">{plan.name}</h3>
+                <h3 className="text-xl font-semibold text-neutral-950">{plan.name}</h3>
                 {selected && (
-                  <span className="rounded-full bg-orange-100 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-orange-800">
+                  <span className="rounded-full bg-orange-100 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-orange-800">
                     Current
                   </span>
                 )}
               </div>
-              <p className="mt-3 text-3xl font-black text-neutral-950">
+              <p className="mt-3 text-3xl font-semibold text-neutral-950">
                 {money(plan.priceMonthly)}
                 <span className="text-sm font-semibold text-neutral-500">{plan.priceMonthly > 0 ? ' / month' : ''}</span>
               </p>

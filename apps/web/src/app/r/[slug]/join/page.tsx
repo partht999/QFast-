@@ -1,5 +1,7 @@
 'use client';
 
+import { tableLabel } from '@/lib/table-name';
+
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import {
@@ -300,7 +302,7 @@ export default function JoinQueuePage() {
           <div className="mb-4 flex justify-center">
             <BrandLockup venueLogoUrl={queueStatus.logoUrl} />
           </div>
-          <h1 className="text-xl font-black text-neutral-950">{queueStatus.businessName || 'This queue'}</h1>
+          <h1 className="text-xl font-semibold text-neutral-950">{queueStatus.businessName || 'This queue'}</h1>
           <p className="mt-2 text-sm leading-6 text-neutral-600">This queue is paused because the business plan has expired. Please speak to the counter.</p>
         </div>
       </div>
@@ -312,14 +314,14 @@ export default function JoinQueuePage() {
       <div className="flex min-h-screen items-center justify-center p-4">
         <div className="text-center">
           <div className="w-14 h-14 border-[3px] border-orange-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Loading queue status...</p>
+          <p className="text-xs font-medium text-neutral-500">Loading queue status...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen flex-col justify-between text-neutral-900">
+    <div className="flex min-h-screen flex-col justify-between bg-ink-50 text-ink-900">
       {/* Confetti overlay */}
       {showConfetti && (
         <div className="fixed inset-0 z-50 pointer-events-none overflow-hidden" aria-hidden="true">
@@ -330,7 +332,7 @@ export default function JoinQueuePage() {
               style={{
                 width: `${6 + Math.random() * 8}px`,
                 height: `${6 + Math.random() * 8}px`,
-                background: ['#f97316', '#fbbf24', '#ef4444', '#22c55e', '#3b82f6', '#a855f7'][i % 6],
+                background: ['#EA5A24', '#F2B33D', '#2F8356', '#1D1915', '#FF9F71'][i % 5],
                 left: `${10 + Math.random() * 80}%`,
                 top: `${5 + Math.random() * 30}%`,
                 animation: `confetti-pop ${0.8 + Math.random() * 0.8}s ease-out ${Math.random() * 0.4}s forwards`,
@@ -342,27 +344,27 @@ export default function JoinQueuePage() {
       )}
 
       {/* Top Header */}
-      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 bg-white px-4 py-3">
+      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-ink-200 bg-ink-50 px-4 py-3">
         <div className="flex min-w-0 items-center gap-2">
           <BrandLockup href="/" size="sm" venueLogoUrl={queueStatus?.logoUrl || activeToken?.business?.logoUrl} />
-          <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-neutral-500">
-            Live queue
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-500">
+            <span className="h-1.5 w-1.5 rounded-full bg-basil-500" aria-hidden /> Live
           </span>
         </div>
         <nav className="flex items-center gap-2">
           {foodBusiness && (
             <a
               href={`${publicPath}/loyalty`}
-              className="text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200/60 px-3 py-2 rounded-full transition-all flex items-center gap-1.5"
+              className="press flex h-9 items-center gap-1.5 rounded-full border border-ink-200 bg-white px-3 text-sm font-medium text-ink-700"
             >
-              <Gift className="w-3.5 h-3.5" />
+              <Gift className="h-4 w-4 text-ember-600" aria-hidden />
               <span>Stamps</span>
             </a>
           )}
           {foodBusiness && activeToken && (
             <a
               href={`/r/${slug}/table/queue?token=${activeToken.id}`}
-              className="text-xs font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200/60 px-3 py-2 rounded-full transition-all flex items-center gap-1.5"
+              className="press flex h-9 items-center gap-1.5 rounded-full bg-ink-900 px-3 text-sm font-medium text-white"
             >
               <UtensilsCrossed className="w-3.5 h-3.5" />
               <span>Menu</span>
@@ -374,10 +376,9 @@ export default function JoinQueuePage() {
       {/* Main Container */}
       <main className="max-w-md w-full mx-auto p-5 my-auto">
         <div className="text-center mb-7">
-          <div className="inline-flex items-center gap-1.5 bg-orange-100/80 text-orange-800 text-xs font-bold px-3.5 py-1.5 rounded-full mb-3 border border-orange-200/60">
-            <QrCode className="w-3.5 h-3.5 text-orange-600" />
-            <span>{foodBusiness && !activeToken && !visitChoice ? 'Choose your visit' : 'Join the queue'}</span>
-          </div>
+          <p className="mb-3 text-sm font-medium text-ember-600">
+            {activeToken ? 'Your place in line' : foodBusiness && !visitChoice ? 'Choose your visit' : 'Join the queue'}
+          </p>
           {(queueStatus?.coverUrl) && (
             <img src={queueStatus.coverUrl} alt="" className="mx-auto mb-4 h-36 w-full max-w-sm rounded-2xl object-cover" />
           )}
@@ -388,7 +389,7 @@ export default function JoinQueuePage() {
               className="mx-auto mb-3 h-16 w-16 rounded-2xl object-cover"
             />
           )}
-          <h1 className="ui-title">
+          <h1 className="text-3xl font-semibold">
             {queueStatus?.businessName || 'Customer Queue'}
           </h1>
           {queueStatus?.address && <p className="mt-1 text-xs text-neutral-500">{queueStatus.address}</p>}
@@ -397,39 +398,39 @@ export default function JoinQueuePage() {
               href={`https://instagram.com/${queueStatus.instagramHandle}`}
               target="_blank"
               rel="noreferrer"
-              className="mt-2 inline-flex text-xs font-bold text-orange-700"
+              className="mt-1 inline-flex text-sm text-ink-500 hover:text-ink-800"
             >
-              Follow @{queueStatus.instagramHandle}
+              @{queueStatus.instagramHandle}
             </a>
           )}
-          <p className="text-xs text-neutral-400 mt-1.5">
+          <p className="mt-2 text-sm text-ink-500">
             {foodBusiness && !activeToken && !visitChoice
               ? 'Eat here and wait for a table, or take it away.'
-              : 'Live queue updates • Optional browser alerts while this page is open'}
+              : activeToken
+                ? 'This page updates by itself. Keep it open.'
+                : 'Join from here — no app needed.'}
           </p>
         </div>
 
         {activeToken ? (
           /* Active Token Card */
           <div className="animate-bounce-in">
-            <div className="bg-white rounded-3xl p-6 border-2 border-orange-400/80 shadow-xl text-center space-y-5 relative overflow-hidden">
-              {/* Background pattern */}
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(251,146,60,0.06),transparent_50%)] pointer-events-none" />
+            <div className="relative space-y-5 overflow-hidden rounded-3xl bg-white p-6 text-center shadow-lift ring-1 ring-ink-200">
 
               {activeToken.status === 'CALLED' ? (
-                <div className="relative bg-gradient-to-br from-amber-50 to-amber-100 border-2 border-amber-400 text-amber-950 rounded-2xl p-5 animate-pulse-glow">
-                  <div className="absolute -top-1 -right-1 w-3 h-3 bg-amber-400 rounded-full animate-ping" />
-                  <Bell className="w-10 h-10 text-amber-600 mx-auto mb-2" />
-                  <p className="font-black text-base uppercase tracking-wide">
+                <div role="alert" className="relative rounded-2xl bg-ember-600 p-5 text-white">
+                  <span className="absolute right-4 top-4 h-2.5 w-2.5 animate-pulse-ring rounded-full bg-white" aria-hidden />
+                  <Bell className="mx-auto mb-2 h-8 w-8" aria-hidden />
+                  <p className="font-display text-2xl font-semibold tracking-tightish">
                     {foodBusiness
                       ? activeToken.table?.name
-                        ? `Table ${activeToken.table.name}`
+                        ? tableLabel(activeToken.table.name)
                         : 'Your turn is here'
                       : clinicalBusiness
                         ? 'The doctor is ready'
                         : 'It’s your turn'}
                   </p>
-                  <p className="text-xs mt-1 font-medium text-amber-800">
+                  <p className="mt-1 text-sm text-ember-50">
                     {foodBusiness
                       ? activeToken.table?.name
                         ? 'Come to the host. This table is yours.'
@@ -440,12 +441,12 @@ export default function JoinQueuePage() {
                   </p>
                 </div>
               ) : activeToken.status !== 'COMPLETED' && activeToken.status !== 'SEATED' ? (
-                <div className="bg-orange-50 border border-orange-200 text-orange-800 rounded-full py-2 px-4 inline-flex items-center gap-2 text-xs font-extrabold">
-                  <span className="relative flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-orange-500" />
+                <div className="inline-flex items-center gap-2 rounded-full bg-ink-100 px-3.5 py-1.5 text-sm font-medium text-ink-700">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-basil-400 opacity-70" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-basil-500" />
                   </span>
-                  <span>Live in Waitlist</span>
+                  <span>You’re in the line</span>
                 </div>
               ) : null}
 
@@ -499,15 +500,15 @@ export default function JoinQueuePage() {
                     <div key={s.step} className="flex-1 flex flex-col items-center relative">
                       {idx > 0 && (
                         <div className={`absolute top-3 right-1/2 w-full h-1 -z-0 ${
-                          s.active ? 'bg-orange-500' : 'bg-neutral-200'
+                          s.active ? 'bg-ink-900' : 'bg-ink-200'
                         }`} />
                       )}
-                      <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black z-10 ${
+                      <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold z-10 ${
                         s.done
-                          ? 'bg-emerald-600 text-white'
+                          ? 'bg-basil-600 text-white'
                           : s.active
-                          ? 'bg-orange-500 text-white ring-4 ring-orange-100'
-                          : 'bg-neutral-200 text-neutral-500'
+                          ? 'bg-ink-900 text-white ring-4 ring-ink-100'
+                          : 'bg-ink-200 text-ink-500'
                       }`}>
                         {s.done ? '✓' : s.step}
                       </div>
@@ -522,10 +523,10 @@ export default function JoinQueuePage() {
               </div>
 
               <div className="relative z-10">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-neutral-400 block mb-1.5">
-                  Your Token Number
+                <span className="mb-1 block text-xs font-medium text-ink-500">
+                  Your token
                 </span>
-                <div className="text-7xl font-black text-orange-600 tracking-tighter animate-number-pop leading-none">
+                <div className="tabular animate-number-pop font-display text-[88px] font-semibold leading-none tracking-display text-ink-900">
                   #{activeToken.tokenNumber}
                 </div>
                 {clinicalBusiness && activeToken.doctorName && (
@@ -543,14 +544,14 @@ export default function JoinQueuePage() {
                 <p className="text-sm font-bold text-neutral-800 mt-2">{activeToken.customerName}</p>
                 {foodBusiness && activeToken.status === 'SEATED' && (
                   <div className="mt-3 rounded-2xl bg-emerald-50 px-3 py-3 text-emerald-950">
-                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Your table</p>
-                    <p className="mt-1 text-2xl font-black">{activeToken.table?.name || 'Being seated'}</p>
+                    <p className="text-xs font-medium text-emerald-700">Your table</p>
+                    <p className="mt-1 text-2xl font-semibold">{activeToken.table?.name || 'Being seated'}</p>
                     <p className="mt-1 text-sm font-semibold">Add anything else, pay here, or call a waiter. The restaurant closes the bill.</p>
                   </div>
                 )}
                 {foodBusiness && Array.isArray(activeToken.orders) && activeToken.orders.length > 0 && activeToken.status !== 'SEATED' && activeToken.status !== 'COMPLETED' && (
                   <div className="mt-4 rounded-2xl border border-neutral-200 bg-neutral-50 p-3 text-left">
-                    <p className="text-xs font-black uppercase tracking-wider text-neutral-500">
+                    <p className="text-xs font-medium text-neutral-500">
                       {activeToken.status === 'COMPLETED' ? 'Your bill' : 'Items on your visit'}
                     </p>
                     <div className="mt-2 space-y-1.5">
@@ -563,7 +564,7 @@ export default function JoinQueuePage() {
                         )),
                       )}
                     </div>
-                    <div className="mt-2 flex justify-between border-t border-neutral-200 pt-2 text-sm font-black text-neutral-950">
+                    <div className="mt-2 flex justify-between border-t border-neutral-200 pt-2 text-sm font-semibold text-neutral-950">
                       <span>Total</span>
                       <span>
                         ₹{activeToken.orders.reduce((sum: number, order: any) => sum + Number(order.totalAmount || 0), 0).toFixed(0)}
@@ -604,7 +605,7 @@ export default function JoinQueuePage() {
                   phone={queueStatus?.phone || activeToken.business?.phone}
                   gstin={queueStatus?.gstin || activeToken.business?.gstin}
                   logoUrl={queueStatus?.logoUrl || activeToken.business?.logoUrl}
-                  detail={activeToken.table?.name ? `Table ${activeToken.table.name}` : `Token #${activeToken.tokenNumber}`}
+                  detail={activeToken.table?.name ? tableLabel(activeToken.table.name) : `Token #${activeToken.tokenNumber}`}
                   billNo={String(activeToken.tokenNumber)}
                   downloadName={`bill-${activeToken.tokenNumber}`}
                   payments={(activeToken.orders || []).flatMap((order: any) => order.payments || [])}
@@ -627,48 +628,41 @@ export default function JoinQueuePage() {
               <>
               {/* Wait Progress Bar */}
               <div className="relative z-10 space-y-2">
-                <div className="flex items-center justify-between text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
-                  <span>Estimated Progress</span>
-                  <span className="text-orange-600">{Math.round(waitProgress)}%</span>
+                <div className="ticket-tear -mx-6 mb-4" aria-hidden />
+                <div className="flex items-center justify-between text-sm text-ink-500">
+                  <span>Your wait so far</span>
+                  <span className="tabular font-medium text-ink-800">{Math.round(waitProgress)}%</span>
                 </div>
-                <div className="w-full h-2 bg-neutral-100 rounded-full overflow-hidden">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink-100">
                   <div
-                    className="h-full bg-gradient-to-r from-orange-400 to-amber-400 rounded-full transition-all duration-1000 ease-out animate-progress-fill"
+                    className="h-full bg-ember-600 rounded-full transition-all duration-1000 ease-out animate-progress-fill"
                     style={{ width: `${waitProgress}%` }}
                   />
                 </div>
               </div>
 
               {/* Wait Status Grid */}
-              <div className="relative z-10 grid grid-cols-2 gap-3 bg-neutral-50/80 rounded-2xl p-4 border border-neutral-100">
-                <div className="text-center">
-                  <span className="text-[10px] font-bold text-neutral-400 block uppercase tracking-wider">
-                    Queue Position
-                  </span>
-                  <span className="text-2xl font-black text-neutral-900 block mt-0.5">
-                    {activeToken.position > 0 ? `#${activeToken.position}` : 'Next up!'}
-                  </span>
+              <dl className="relative z-10 grid grid-cols-2 divide-x divide-ink-200 text-center">
+                <div>
+                  <dt className="text-sm text-ink-500">Ahead of you</dt>
+                  <dd className="tabular mt-1 font-display text-3xl font-semibold tracking-tightish">
+                    {activeToken.position > 1 ? activeToken.position - 1 : activeToken.position === 1 ? 0 : '—'}
+                  </dd>
+                  <dd className="text-xs text-ink-400">{activeToken.position <= 1 ? 'You’re next' : 'parties'}</dd>
                 </div>
-                <div className="text-center">
-                  <span className="text-[10px] font-bold text-neutral-400 block uppercase tracking-wider">
-                    Est. Wait
-                  </span>
-                  <div className="flex items-center justify-center gap-1 mt-0.5">
-                    <Clock className="w-4 h-4 text-orange-500" />
-                    <span className="text-2xl font-black text-orange-600">
-                      ~{activeToken.estimatedWaitMin || 5}
-                    </span>
-                    <span className="text-xs font-bold text-orange-600">min</span>
-                  </div>
+                <div>
+                  <dt className="text-sm text-ink-500">About</dt>
+                  <dd className="tabular mt-1 font-display text-3xl font-semibold tracking-tightish">{activeToken.estimatedWaitMin || 5}</dd>
+                  <dd className="text-xs text-ink-400">minutes</dd>
                 </div>
-              </div>
+              </dl>
 
               <div className="relative z-10 pt-2 flex flex-col gap-2.5">
                 {foodBusiness && (
                   <div className="space-y-1">
                     <a
                       href={`/r/${slug}/table/queue?token=${activeToken.id}`}
-                      className="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-extrabold py-3.5 rounded-2xl transition-all duration-200 shadow-md text-sm flex items-center justify-center gap-2 hover:shadow-lg hover:scale-[1.01] active:scale-[0.98]"
+                      className="w-full bg-ember-600 hover:bg-ember-700 text-white font-semibold py-3.5 rounded-2xl transition-all duration-200 shadow-md text-sm flex items-center justify-center gap-2 hover:shadow-lg active:scale-[0.98]"
                     >
                       <UtensilsCrossed className="w-4 h-4" />
                       <span>{activeToken.orders?.length ? 'Add more items' : 'Order while you wait'}</span>
@@ -683,9 +677,9 @@ export default function JoinQueuePage() {
                 )}
                 <button
                   onClick={() => setShowCancelModal(true)}
-                  className="text-xs text-neutral-400 hover:text-red-500 py-2 transition-all duration-200 font-medium hover:bg-red-50 rounded-xl"
+                  className="rounded-lg py-2 text-sm text-ink-500 transition-colors hover:bg-red-50 hover:text-red-600"
                 >
-                  Leave queue / Cancel token
+                  Leave the queue
                 </button>
               </div>
               </>
@@ -717,7 +711,7 @@ export default function JoinQueuePage() {
                   )}
                   <a
                     href={`/r/${slug}/table/queue?token=${activeToken.id}`}
-                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-orange-500 py-3.5 text-sm font-extrabold text-white"
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-orange-500 py-3.5 text-sm font-semibold text-white"
                   >
                     <UtensilsCrossed className="h-4 w-4" />
                     Add more items
@@ -733,14 +727,14 @@ export default function JoinQueuePage() {
               onClick={() => setVisitChoice('dine-in')}
               className="w-full rounded-3xl border-2 border-orange-300 bg-white p-5 text-left shadow-sm"
             >
-              <p className="text-lg font-black text-neutral-950">Dine in</p>
+              <p className="text-lg font-semibold text-neutral-950">Dine in</p>
               <p className="mt-1 text-sm text-neutral-600">Join the queue. You can order while you wait, then we seat you at a free table.</p>
             </button>
             <a
               href={`/r/${slug}/table/takeaway`}
               className="block w-full rounded-3xl border border-neutral-200 bg-white p-5 text-left shadow-sm"
             >
-              <p className="text-lg font-black text-neutral-950">Takeaway</p>
+              <p className="text-lg font-semibold text-neutral-950">Takeaway</p>
               <p className="mt-1 text-sm text-neutral-600">No table. Order now, and we will show you when it is ready to collect.</p>
             </a>
             {takeawayId && (
@@ -763,25 +757,25 @@ export default function JoinQueuePage() {
                   </button>
                 )}
               {/* Live Queue Overview */}
-              <div className="grid grid-cols-2 gap-3 bg-gradient-to-br from-orange-50/80 to-amber-50/50 border border-orange-100 rounded-2xl p-4 text-center">
+              <div className="grid grid-cols-2 gap-3 rounded-2xl bg-white p-4 text-center ring-1 ring-ink-200">
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-orange-700 block">
+                  <span className="text-xs font-medium text-orange-700 block">
                     {foodBusiness ? 'Waiting Parties' : 'People Waiting'}
                   </span>
                   <div className="flex items-center justify-center gap-1.5 mt-1">
                     <Users className="w-4 h-4 text-orange-500" />
-                    <span className="text-2xl font-black text-neutral-900">
+                    <span className="text-2xl font-semibold text-neutral-900">
                       {queueStatus?.waitingCount ?? 0}
                     </span>
                   </div>
                 </div>
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-orange-700 block">
+                  <span className="text-xs font-medium text-orange-700 block">
                     Current Wait
                   </span>
                   <div className="flex items-center justify-center gap-1.5 mt-1">
                     <Clock className="w-4 h-4 text-orange-500" />
-                    <span className="text-2xl font-black text-orange-600">
+                    <span className="text-2xl font-semibold text-orange-600">
                       ~{queueStatus?.estimatedWaitMin ?? 0}
                     </span>
                     <span className="text-xs font-bold text-orange-600">min</span>
@@ -813,7 +807,7 @@ export default function JoinQueuePage() {
                   )}
                   {!foodBusiness && queues.length > 1 && (
                     <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-2">
+                      <label className="block text-xs font-medium text-neutral-500 mb-2">
                         {clinicalBusiness ? 'Choose a consultation' : 'Choose a queue'}
                       </label>
                       <div className="space-y-2">
@@ -853,7 +847,7 @@ export default function JoinQueuePage() {
                   )}
 
                   <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                    <label className="block text-xs font-medium text-neutral-500 mb-1.5">
                       Your Name *
                     </label>
                     <input
@@ -867,7 +861,7 @@ export default function JoinQueuePage() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                    <label className="block text-xs font-medium text-neutral-500 mb-1.5">
                       <span className="flex items-center gap-1.5">
                         <Phone className="w-3 h-3" />
                         Mobile Number (for queue updates) *
@@ -886,7 +880,7 @@ export default function JoinQueuePage() {
                   </div>
 
                   {foodBusiness && <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-2">
+                    <label className="block text-xs font-medium text-neutral-500 mb-2">
                       Party Size (Guests) *
                     </label>
                     <div className="flex items-center gap-2">
@@ -914,7 +908,7 @@ export default function JoinQueuePage() {
                   </div>}
 
                   <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">
+                    <label className="block text-xs font-medium text-neutral-500 mb-1.5">
                       {foodBusiness ? 'Seating Preference / Special Notes (Optional)' : 'Notes or Access Needs (Optional)'}
                     </label>
                     <input
@@ -936,7 +930,7 @@ export default function JoinQueuePage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 disabled:opacity-50 disabled:hover:from-orange-500 disabled:hover:to-amber-500 text-white font-black py-4 rounded-2xl transition-all duration-200 shadow-md hover:shadow-lg text-sm mt-2 flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.98]"
+                    className="w-full bg-ember-600 hover:bg-ember-700 disabled:opacity-50 text-white font-semibold py-4 rounded-2xl transition-all duration-200 shadow-md hover:shadow-lg text-sm mt-2 flex items-center justify-center gap-2 active:scale-[0.98]"
                   >
                     {submitting ? (
                       <>
@@ -972,11 +966,11 @@ export default function JoinQueuePage() {
             <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-orange-500 text-5xl text-white shadow-lg shadow-orange-300 animate-bounce">
               ★
             </div>
-            <h2 className="mt-4 text-2xl font-black text-neutral-950">A stamp was added</h2>
+            <h2 className="mt-4 text-2xl font-semibold text-neutral-950">A stamp was added</h2>
             <p className="mt-2 text-sm text-neutral-600">
               Collect stamps each time you are served. {activeToken?.loyalty?.stamps || 1} of {activeToken?.loyalty?.stampsForReward || 8} toward {activeToken?.loyalty?.rewardName || 'a free visit'}.
             </p>
-            <button type="button" onClick={() => setStampBurst(false)} className="mt-5 w-full rounded-2xl bg-orange-500 py-3 text-sm font-black text-white">
+            <button type="button" onClick={() => setStampBurst(false)} className="mt-5 w-full rounded-2xl bg-orange-500 py-3 text-sm font-semibold text-white">
               Keep collecting
             </button>
           </div>
@@ -1026,7 +1020,7 @@ function VisitFinished({
     <div className="relative z-10 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-left">
       <div className="flex items-center gap-2 text-emerald-800">
         <CheckCircle2 className="h-5 w-5" />
-        <p className="font-black">Visit complete</p>
+        <p className="font-semibold">Visit complete</p>
       </div>
       {foodBusiness ? (
         <div className="mt-3">

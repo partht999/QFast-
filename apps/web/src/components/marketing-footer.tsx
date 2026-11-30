@@ -27,7 +27,7 @@ export function MarketingFooter() {
           </Link>
         </div>
         <div>
-          <h2 className="text-xs font-black uppercase tracking-wider text-slate-900">Product</h2>
+          <h2 className="text-xs font-medium text-slate-900">Product</h2>
           <ul className="mt-4 space-y-3 text-sm text-slate-600">
             <li><Link href="/#how-it-works" className="hover:text-orange-600">How it works</Link></li>
             <li><Link href="/for-business" className="hover:text-orange-600">For business</Link></li>
@@ -37,7 +37,7 @@ export function MarketingFooter() {
           </ul>
         </div>
         <div>
-          <h2 className="text-xs font-black uppercase tracking-wider text-slate-900">Industries</h2>
+          <h2 className="text-xs font-medium text-slate-900">Industries</h2>
           <ul className="mt-4 space-y-3 text-sm text-slate-600">
             {industryLinks.map(([label, href]) => (
               <li key={href}><Link href={href} className="hover:text-orange-600">{label}</Link></li>
@@ -45,7 +45,7 @@ export function MarketingFooter() {
           </ul>
         </div>
         <div>
-          <h2 className="text-xs font-black uppercase tracking-wider text-slate-900">Qfast</h2>
+          <h2 className="text-xs font-medium text-slate-900">Qfast</h2>
           <ul className="mt-4 space-y-3 text-sm text-slate-600">
             <li><Link href="/about" className="hover:text-orange-600">About</Link></li>
             <li><Link href="/contact" className="hover:text-orange-600">Contact & support</Link></li>

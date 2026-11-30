@@ -39,7 +39,7 @@ export function EmptyState({
         {Icon ? <Icon className="w-8 h-8 text-orange-500" strokeWidth={1.8} /> : emoji || null}
       </div>
 
-      <h3 className="text-base font-extrabold text-gray-900 mb-1">{title}</h3>
+      <h3 className="text-base font-semibold text-gray-900 mb-1">{title}</h3>
       <p className="text-xs text-gray-500 max-w-sm mx-auto leading-relaxed mb-4">{description}</p>
 
       {tip && (

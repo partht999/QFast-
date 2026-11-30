@@ -84,18 +84,18 @@ export function IndustryLandingPage({ type }: { type: string }) {
   if (!content) return null;
 
   return (
-    <main className="min-h-screen bg-white text-slate-950">
+    <main className="min-h-screen bg-ink-50 text-ink-900">
       <MarketingHeader />
-      <section className="overflow-hidden bg-slate-950 text-white">
+      <section className="overflow-hidden border-b border-ink-200 bg-ink-50 text-ink-900">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[1fr_0.85fr]">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-widest text-orange-300">
+            <p className="inline-flex items-center gap-2 rounded-full text-sm font-medium text-ember-600">
               <Icon className="h-4 w-4" /> Qfast for {type === 'DIAGNOSTIC_CENTRE' ? 'diagnostic centres' : type.toLowerCase().replaceAll('_', ' ')}
             </p>
-            <h1 className="mt-7 max-w-2xl text-4xl font-black leading-tight tracking-tight sm:text-6xl">{content.title}</h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-slate-300">{content.description}</p>
+            <h1 className="mt-7 max-w-2xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">{content.title}</h1>
+            <p className="mt-6 max-w-xl text-lg leading-8 text-ink-600">{content.description}</p>
             {content.note && (
-              <p className="mt-5 max-w-xl rounded-xl border border-amber-300/20 bg-amber-300/10 p-4 text-sm leading-6 text-amber-100">
+              <p className="mt-5 max-w-xl rounded-xl border border-marigold-200 bg-marigold-50 p-4 text-sm leading-6 text-marigold-900">
                 {content.note}
               </p>
             )}
@@ -105,20 +105,20 @@ export function IndustryLandingPage({ type }: { type: string }) {
                   Start for your business <ArrowRight className="h-4 w-4" />
                 </Link>
               ) : (
-                <span className="inline-flex items-center rounded-xl border border-white/15 bg-white/5 px-5 py-3.5 text-sm font-bold text-slate-300">
+                <span className="inline-flex items-center rounded-xl border border-ink-200 bg-white px-5 py-3.5 text-sm font-bold text-ink-600">
                   This industry is not open for signup yet
                 </span>
               )}
-              <Link href="/industries" className="inline-flex items-center rounded-xl border border-white/15 px-5 py-3.5 text-sm font-bold text-white hover:bg-white/10">
+              <Link href="/industries" className="inline-flex items-center rounded-xl border border-ink-300 px-5 py-3.5 text-sm font-bold text-ink-900 hover:bg-white">
                 Explore industries
               </Link>
             </div>
           </div>
-          <div className="rounded-3xl border border-white/10 bg-white p-5 text-slate-950 shadow-2xl sm:p-7">
+          <div className="rounded-3xl border border-ink-200 bg-white p-5 text-slate-950 shadow-2xl sm:p-7">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-orange-600">Illustrative preview</p>
-                <h2 className="mt-1 text-lg font-black">A simple FIFO queue</h2>
+                <p className="text-xs font-medium text-orange-600">Illustrative preview</p>
+                <h2 className="mt-1 text-lg font-semibold">A simple FIFO queue</h2>
               </div>
               <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">Arrival order</span>
             </div>
@@ -126,12 +126,12 @@ export function IndustryLandingPage({ type }: { type: string }) {
               <div className="rounded-xl bg-slate-50 p-4">
                 <Clock3 className="h-5 w-5 text-orange-600" />
                 <p className="mt-3 text-xs text-slate-500">People waiting</p>
-                <p className="text-2xl font-black">08</p>
+                <p className="text-2xl font-semibold">08</p>
               </div>
               <div className="rounded-xl bg-orange-50 p-4">
                 <Ticket className="h-5 w-5 text-orange-600" />
                 <p className="mt-3 text-xs text-orange-700">Estimated wait</p>
-                <p className="text-2xl font-black text-orange-700">~24 min</p>
+                <p className="text-2xl font-semibold text-orange-700">~24 min</p>
               </div>
             </div>
             <div className="mt-4 space-y-2">
@@ -142,7 +142,7 @@ export function IndustryLandingPage({ type }: { type: string }) {
                 </div>
               ))}
             </div>
-            <p className="mt-4 text-center text-xs text-slate-400">Sample interface, not live business data.</p>
+            <p className="mt-4 text-center text-xs text-ink-500">Sample interface, not live business data.</p>
           </div>
         </div>
       </section>
@@ -150,8 +150,8 @@ export function IndustryLandingPage({ type }: { type: string }) {
       <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
-            <p className="text-xs font-black uppercase tracking-widest text-orange-600">What Qfast can help with</p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight">A more orderly customer wait</h2>
+            <p className="text-xs font-medium text-orange-600">What Qfast can help with</p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight">A more orderly customer wait</h2>
             <p className="mt-4 leading-7 text-slate-600">
               Qfast&apos;s queue tools are designed around a straightforward rule: customers are served in the order they join.
             </p>
@@ -169,8 +169,8 @@ export function IndustryLandingPage({ type }: { type: string }) {
 
       <section className="border-t border-slate-200 bg-white px-5 py-16 sm:px-8">
         <div className="mx-auto max-w-7xl">
-          <p className="text-xs font-black uppercase tracking-widest text-orange-600">How this business uses Qfast</p>
-          <h2 className="mt-3 max-w-2xl text-3xl font-black tracking-tight">From the QR code to a finished visit</h2>
+          <p className="text-xs font-medium text-orange-600">How this business uses Qfast</p>
+          <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight">From the QR code to a finished visit</h2>
           <ol className="mt-8 grid gap-4 md:grid-cols-4">
             {[
               ['1. Scan', 'The entrance QR opens the queue in the browser. A table QR opens the menu for that table.'],
@@ -179,25 +179,25 @@ export function IndustryLandingPage({ type }: { type: string }) {
               ['4. After', 'The bill closes, stamps update, and every guest can rate you on Google.'],
             ].map(([title, detail]) => (
               <li key={title} className="rounded-3xl border border-slate-200 bg-slate-50 p-5">
-                <p className="text-sm font-black">{title}</p>
+                <p className="text-sm font-semibold">{title}</p>
                 <p className="mt-2 text-sm leading-6 text-slate-600">{detail}</p>
               </li>
             ))}
           </ol>
           <div className="mt-8 grid gap-4 lg:grid-cols-3">
             <div className="rounded-3xl border border-slate-200 p-5">
-              <p className="text-xs font-bold uppercase tracking-widest text-orange-600">Guest phone</p>
-              <p className="mt-3 text-4xl font-black text-orange-600">#14</p>
+              <p className="text-xs font-medium text-orange-600">Guest phone</p>
+              <p className="mt-3 text-4xl font-semibold text-orange-600">#14</p>
               <p className="mt-2 text-sm text-slate-600">Name and mobile are always typed in. The page does not reuse the last person.</p>
             </div>
             <div className="rounded-3xl border border-slate-200 p-5">
-              <p className="text-xs font-bold uppercase tracking-widest text-orange-600">Staff board</p>
-              <p className="mt-3 font-black">Call to Table 4</p>
+              <p className="text-xs font-medium text-orange-600">Staff board</p>
+              <p className="mt-3 font-semibold">Call to Table 4</p>
               <p className="mt-2 text-sm text-slate-600">The next waiting guest is called to a free table that fits the party.</p>
             </div>
             <div className="rounded-3xl border border-slate-200 p-5">
-              <p className="text-xs font-bold uppercase tracking-widest text-orange-600">Stamp card</p>
-              <p className="mt-3 font-black">6 of 8</p>
+              <p className="text-xs font-medium text-orange-600">Stamp card</p>
+              <p className="mt-3 font-semibold">6 of 8</p>
               <p className="mt-2 text-sm text-slate-600">A full card tells the guest to show the phone at the counter for the free dish.</p>
             </div>
           </div>
@@ -206,7 +206,7 @@ export function IndustryLandingPage({ type }: { type: string }) {
       <section className="border-y border-slate-100 bg-slate-50 px-5 py-16 sm:px-8">
         <div className="mx-auto max-w-4xl text-center">
           <CalendarDays className="mx-auto h-8 w-8 text-orange-600" />
-          <h2 className="mt-4 text-2xl font-black">What stays out of the queue</h2>
+          <h2 className="mt-4 text-2xl font-semibold">What stays out of the queue</h2>
           <p className="mt-3 leading-7 text-slate-600">
             Qfast runs live, first-come queues and multiple counters. Appointment booking, clinical records, and repair job tracking stay outside the product. Restaurants and cafes can add table QR ordering and a kitchen display on top of the same queue.
           </p>

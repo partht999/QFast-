@@ -15,15 +15,15 @@ export function PricingPlans() {
           }`}
         >
           {plan.badge && (
-            <span className="absolute -top-3.5 right-6 rounded-full bg-orange-500 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-md">
+            <span className="absolute -top-3.5 right-6 rounded-full bg-orange-500 px-3.5 py-1 text-xs font-medium text-white shadow-md">
               {plan.badge}
             </span>
           )}
-          <h3 className="text-2xl font-black text-slate-900">{plan.name}</h3>
+          <h3 className="text-2xl font-semibold text-slate-900">{plan.name}</h3>
           <p className="mt-1 text-xs font-semibold text-orange-600">{plan.audience}</p>
           <p className="mt-4 text-sm leading-6 text-slate-600">{plan.description}</p>
           <div className="mt-6 flex items-baseline gap-1">
-            <span className="text-4xl font-black text-slate-900">{plan.price}</span>
+            <span className="text-4xl font-semibold text-slate-900">{plan.price}</span>
             <span className="text-sm font-semibold text-slate-500">{plan.period}</span>
           </div>
           <ul className="mt-8 space-y-3 text-sm text-slate-700">

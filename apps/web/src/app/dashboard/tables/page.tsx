@@ -270,16 +270,16 @@ export default function TablesManagementPage() {
           <div className="grid grid-cols-3 gap-3">
             <div className="rounded-2xl border border-gray-200 bg-white px-4 py-3">
               <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">Tables</p>
-              <p className="mt-1 text-2xl font-black text-gray-950">{tables.length}</p>
+              <p className="mt-1 text-2xl font-semibold text-gray-950">{tables.length}</p>
             </div>
             <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
               <p className="text-[11px] font-bold uppercase tracking-wide text-emerald-700">Available</p>
-              <p className="mt-1 text-2xl font-black text-emerald-800">{Math.max(tables.length - occupiedTables.length, 0)}</p>
+              <p className="mt-1 text-2xl font-semibold text-emerald-800">{Math.max(tables.length - occupiedTables.length, 0)}</p>
               <p className="text-xs font-semibold text-emerald-700">{freeSeats} seats open</p>
             </div>
             <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3">
               <p className="text-[11px] font-bold uppercase tracking-wide text-red-700">Occupied</p>
-              <p className="mt-1 text-2xl font-black text-red-800">{occupiedTables.length}</p>
+              <p className="mt-1 text-2xl font-semibold text-red-800">{occupiedTables.length}</p>
               <p className="text-xs font-semibold text-red-700">{totalSeats - freeSeats} seats in use</p>
             </div>
           </div>
@@ -287,7 +287,7 @@ export default function TablesManagementPage() {
           <div className="space-y-4 rounded-3xl border border-gray-200/80 bg-white p-5 shadow-xs sm:p-6">
             <div className="flex flex-col gap-3 border-b border-gray-100 pb-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h3 className="text-base font-black text-gray-900">Floor</h3>
+                <h3 className="text-base font-semibold text-gray-900">Floor</h3>
                 <p className="text-xs text-gray-500">Green is free. Red is occupied. This updates while the restaurant is open.</p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -339,7 +339,7 @@ export default function TablesManagementPage() {
                       <div>
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="text-lg font-black text-gray-950">{table.name}</p>
+                            <p className="text-lg font-semibold text-gray-950">{table.name}</p>
                             <p className={`text-xs font-bold ${isOccupied ? 'text-red-700' : 'text-emerald-700'}`}>
                               {isOccupied ? 'Occupied' : 'Available'}
                             </p>
@@ -385,7 +385,7 @@ export default function TablesManagementPage() {
           <div className="space-y-3 rounded-3xl border border-gray-200/80 bg-white p-5 shadow-xs sm:p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h3 className="text-base font-black text-gray-900">QR codes</h3>
+                <h3 className="text-base font-semibold text-gray-900">QR codes</h3>
                 <p className="text-xs text-gray-500">Download or print a code. The image stays off this screen until you print it.</p>
               </div>
               <button
@@ -450,7 +450,7 @@ export default function TablesManagementPage() {
           <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
             <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-                <h3 className="font-extrabold text-base text-gray-900">
+                <h3 className="font-semibold text-base text-gray-900">
                   {editingTable ? 'Edit Table' : 'Add Floor Table'}
                 </h3>
                 <button
@@ -463,7 +463,7 @@ export default function TablesManagementPage() {
 
               <form onSubmit={handleSaveTable} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">
+                  <label className="block text-xs font-medium text-gray-500 mb-1.5">
                     Table Identifier *
                   </label>
                   <input
@@ -477,7 +477,7 @@ export default function TablesManagementPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">
+                  <label className="block text-xs font-medium text-gray-500 mb-1.5">
                     Guest Seating Capacity *
                   </label>
                   <input

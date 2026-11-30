@@ -177,7 +177,7 @@ export default function ReviewsManagementPage() {
           ].map(([label, value, hint]) => (
             <div key={label} className="rounded-2xl border border-gray-200 bg-white px-4 py-3">
               <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">{label}</p>
-              <p className="mt-1 text-2xl font-black text-gray-950">{value}</p>
+              <p className="mt-1 text-2xl font-semibold text-gray-950">{value}</p>
               <p className="text-xs text-gray-500">{hint}</p>
             </div>
           ))}
@@ -188,11 +188,11 @@ export default function ReviewsManagementPage() {
           {/* Rating Breakdown Card */}
           <div className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs flex flex-col justify-between">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-gray-400 block mb-1">
+              <span className="text-xs font-medium text-gray-400 block mb-1">
                 Private rating
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="text-4xl font-black text-amber-500">★ {feedbackData.totalCount && feedbackData.averageRating != null ? feedbackData.averageRating.toFixed(1) : '—'}</span>
+                <span className="text-4xl font-semibold text-amber-500">★ {feedbackData.totalCount && feedbackData.averageRating != null ? feedbackData.averageRating.toFixed(1) : '—'}</span>
                 <span className="text-xs text-gray-400 font-semibold">/ 5.0</span>
               </div>
               <p className="text-xs text-gray-500 mt-2">
@@ -206,21 +206,21 @@ export default function ReviewsManagementPage() {
                   <span className="w-2 h-2 rounded-full bg-emerald-500" />
                   4–5 stars
                 </span>
-                <span className="font-extrabold text-gray-900">{positiveCount}</span>
+                <span className="font-semibold text-gray-900">{positiveCount}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="flex items-center gap-1.5 font-bold text-amber-700">
                   <span className="w-2 h-2 rounded-full bg-amber-500" />
                   1–3 stars
                 </span>
-                <span className="font-extrabold text-gray-900">{criticalCount}</span>
+                <span className="font-semibold text-gray-900">{criticalCount}</span>
               </div>
             </div>
           </div>
 
           <div className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs md:col-span-2 space-y-3">
             <div>
-              <h3 className="font-extrabold text-base text-gray-900 flex items-center gap-2">
+              <h3 className="font-semibold text-base text-gray-900 flex items-center gap-2">
                 <span>Google review link</span>
                 {googleReviewTarget(googlePlaceId) ? (
                   <span className="text-[11px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200">
@@ -276,7 +276,7 @@ export default function ReviewsManagementPage() {
         <div className="bg-white rounded-3xl p-5 sm:p-6 border border-gray-200/80 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3">
             <div>
-              <h3 className="font-black text-base text-gray-900 flex items-center gap-2">
+              <h3 className="font-semibold text-base text-gray-900 flex items-center gap-2">
                 <span>Guest Feedback Inbox ({items.length})</span>
                 {pendingCount > 0 && (
                   <span className="text-xs bg-rose-50 text-rose-700 font-bold px-2 py-0.5 rounded-full border border-rose-200">
@@ -335,11 +335,11 @@ export default function ReviewsManagementPage() {
                           {'★'.repeat(fb.rating)}
                           <span className="text-gray-200">{'★'.repeat(5 - fb.rating)}</span>
                         </div>
-                        <span className="text-xs font-black text-gray-900">
+                        <span className="text-xs font-semibold text-gray-900">
                           {fb.rating} / 5 Stars
                         </span>
                         <span
-                          className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border ${
+                          className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${
                             fb.status === 'RESOLVED'
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                               : isCritical

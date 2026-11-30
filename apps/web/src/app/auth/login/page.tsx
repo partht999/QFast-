@@ -81,7 +81,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-ink-400 hover:text-ink-700"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -89,7 +89,7 @@ export default function LoginPage() {
             </div>
 
             {error && (
-              <div role="alert" className="bg-red-50 border border-red-200 text-red-600 text-xs rounded-xl p-3 font-medium">
+              <div role="alert" className="rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-700">
                 {error}
               </div>
             )}
@@ -97,15 +97,15 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="ui-btn-primary mt-2 w-full"
+              className="ui-btn-primary mt-2 h-12 w-full text-[15px]"
             >
-              {loading ? 'Signing in…' : 'Sign In to Workspace'} <ArrowRight className="h-4 w-4" />
+              {loading ? 'Signing in…' : 'Sign in'} <ArrowRight className="h-4 w-4" />
             </button>
           </form>
 
-          <div className="mt-8 border-t border-slate-100 pt-6 text-center text-xs text-slate-500">
+          <div className="mt-8 border-t border-ink-200 pt-6 text-sm text-ink-500">
             Don&apos;t have an account yet?{' '}
-            <Link href="/auth/register" className="font-bold text-orange-600 hover:underline">
+            <Link href="/auth/register" className="font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900">
               Create a workspace
             </Link>
           </div>

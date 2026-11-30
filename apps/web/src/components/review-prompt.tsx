@@ -20,8 +20,8 @@ export function ReviewPrompt({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-neutral-950/50 p-4 sm:items-center">
       <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl">
-        <p className="text-xs font-black uppercase tracking-wider text-orange-600">After your visit</p>
-        <h2 className="mt-1 text-xl font-black text-neutral-950">How was it?</h2>
+        <p className="text-xs font-medium text-orange-600">After your visit</p>
+        <h2 className="mt-1 text-xl font-semibold text-neutral-950">How was it?</h2>
         {typeof stamps === 'number' && typeof goal === 'number' && goal > 0 && (
           <p className={`mt-3 rounded-2xl px-3 py-3 text-sm font-bold ${full ? 'bg-emerald-50 text-emerald-900' : 'bg-orange-50 text-orange-950'}`}>
             {full

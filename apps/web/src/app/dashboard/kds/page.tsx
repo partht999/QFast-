@@ -1,5 +1,7 @@
 'use client';
 
+import { tableLabel } from '@/lib/table-name';
+
 import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useWorkspace } from '@/lib/session';
@@ -23,6 +25,7 @@ import {
   Square,
   Sparkles,
 } from 'lucide-react';
+import { Utensils as KdsTableIcon, Hourglass as KdsQueueIcon, ShoppingBag as KdsBagIcon, AlertTriangle as KdsNoteIcon } from 'lucide-react';
 import { getApiUrl } from '@/lib/api';
 import { lineName } from '@/lib/order-line';
 import { BrandLockup } from '@/components/brand-mark';
@@ -240,8 +243,8 @@ export default function KDSPage() {
     if (order.table?.name) {
       return (
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-base font-black text-white">
-            🍽️ {order.table.name}
+          <span className="text-base font-semibold text-white">
+            <KdsTableIcon className="mr-1 inline h-4 w-4 align-[-2px] opacity-70" aria-hidden />{order.table.name}
           </span>
           {order.source === 'QUEUE_PREORDER' && (
             <span className="text-[10px] bg-amber-500/20 text-amber-300 font-mono px-1.5 py-0.5 rounded border border-amber-500/40">
@@ -256,8 +259,8 @@ export default function KDSPage() {
       return (
         <div>
           <div className="flex items-center gap-1.5">
-            <span className="text-base font-black text-amber-300">
-              ⏳ Queue Pre-order {tokenNum}
+            <span className="text-base font-semibold text-amber-300">
+              <KdsQueueIcon className="mr-1 inline h-4 w-4 align-[-2px] opacity-70" aria-hidden />Queue pre-order {tokenNum}
             </span>
           </div>
           <span className="text-[10px] text-amber-400 font-semibold block">
@@ -267,8 +270,8 @@ export default function KDSPage() {
       );
     }
     return (
-      <span className="text-base font-black text-purple-300">
-        🛍️ Takeaway / Parcel
+      <span className="text-base font-semibold text-sky-200">
+        <KdsBagIcon className="mr-1 inline h-4 w-4 align-[-2px] opacity-70" aria-hidden />Takeaway
       </span>
     );
   };
@@ -288,7 +291,7 @@ export default function KDSPage() {
           <div className="flex min-w-0 items-center gap-2">
             <BrandLockup tone="light" size="sm" venueName={business?.name} venueLogoUrl={business?.logoUrl} />
             <ChefHat className="h-5 w-5 shrink-0 text-orange-500" />
-            <h1 className="text-sm font-black uppercase tracking-wider text-white">Kitchen</h1>
+            <h1 className="text-sm font-semibold uppercase tracking-wider text-white">Kitchen</h1>
           </div>
         </div>
 
@@ -370,7 +373,7 @@ export default function KDSPage() {
           <div className="p-4 bg-neutral-900 border-b border-neutral-800 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />
-              <h2 className="font-black text-xs uppercase tracking-wider text-neutral-200">
+              <h2 className="font-medium text-xs text-neutral-200">
                 New Tickets ({pendingOrders.length})
               </h2>
             </div>
@@ -404,7 +407,7 @@ export default function KDSPage() {
                         </span>
                       </div>
                       <span
-                        className={`text-xs font-black px-2.5 py-0.5 rounded-full flex items-center gap-1 ${
+                        className={`text-xs font-semibold px-2.5 py-0.5 rounded-full flex items-center gap-1 ${
                           isDelayed
                             ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40 animate-pulse'
                             : 'bg-neutral-800 text-neutral-300'
@@ -442,7 +445,7 @@ export default function KDSPage() {
                                 <Square className="w-4 h-4 text-neutral-500 group-hover:text-neutral-400 shrink-0 mt-0.5" />
                               )}
                               <div>
-                                <span className={`mr-2 text-lg font-black ${isChecked ? 'line-through text-neutral-500' : 'text-amber-400'}`}>
+                                <span className={`mr-2 text-lg font-semibold ${isChecked ? 'line-through text-neutral-500' : 'text-amber-400'}`}>
                                   {item.quantity}×
                                 </span>
                                 <span className={`text-base font-bold ${isChecked ? 'line-through text-neutral-500' : 'text-neutral-100'}`}>
@@ -467,7 +470,7 @@ export default function KDSPage() {
                     ) : (
                     <button
                       onClick={() => handleUpdateStatus(order.id, 'PREPARING')}
-                      className="w-full bg-amber-500 hover:bg-amber-600 text-black font-extrabold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-2 shadow-md active:scale-98"
+                      className="w-full bg-amber-500 hover:bg-amber-600 text-black font-semibold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-2 shadow-md active:scale-98"
                     >
                       <Play className="w-3.5 h-3.5 fill-black" />
                       <span>Start Cooking</span>
@@ -485,7 +488,7 @@ export default function KDSPage() {
           <div className="p-4 bg-neutral-900 border-b border-neutral-800 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Flame className="w-3.5 h-3.5 text-orange-500 animate-bounce" />
-              <h2 className="font-black text-xs uppercase tracking-wider text-neutral-200">
+              <h2 className="font-medium text-xs text-neutral-200">
                 Cooking ({preparingOrders.length})
               </h2>
             </div>
@@ -520,7 +523,7 @@ export default function KDSPage() {
                         </span>
                       </div>
                       <span
-                        className={`text-xs font-black px-2.5 py-0.5 rounded-full flex items-center gap-1 ${
+                        className={`text-xs font-semibold px-2.5 py-0.5 rounded-full flex items-center gap-1 ${
                           isDelayed
                             ? 'bg-red-500/20 text-red-400 border border-red-500/40 animate-pulse'
                             : elapsed > targetPrep * 0.7
@@ -535,7 +538,7 @@ export default function KDSPage() {
 
                     {order.specialInstructions && (
                       <div className="bg-amber-900/40 border border-amber-700/50 text-amber-200 rounded-xl p-2.5 text-xs mb-3">
-                        ⚠️ {order.specialInstructions}
+                        <KdsNoteIcon className="mr-1.5 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />{order.specialInstructions}
                       </div>
                     )}
 
@@ -556,7 +559,7 @@ export default function KDSPage() {
                                 <Square className="w-4 h-4 text-neutral-500 group-hover:text-neutral-400 shrink-0 mt-0.5" />
                               )}
                               <div>
-                                <span className={`mr-2 text-lg font-black ${isChecked ? 'line-through text-neutral-500' : 'text-orange-400'}`}>
+                                <span className={`mr-2 text-lg font-semibold ${isChecked ? 'line-through text-neutral-500' : 'text-orange-400'}`}>
                                   {item.quantity}×
                                 </span>
                                 <span className={`text-base font-bold ${isChecked ? 'line-through text-neutral-500' : 'text-neutral-100'}`}>
@@ -576,7 +579,7 @@ export default function KDSPage() {
                     ) : (
                     <button
                       onClick={() => handleUpdateStatus(order.id, 'READY')}
-                      className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-2 shadow-md active:scale-98"
+                      className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-2 shadow-md active:scale-98"
                     >
                       <Bell className="w-3.5 h-3.5" />
                       <span>{order.source === 'TAKEAWAY' ? 'Ready to collect' : 'Mark Ready to Serve'}</span>
@@ -594,7 +597,7 @@ export default function KDSPage() {
           <div className="p-4 bg-neutral-900 border-b border-neutral-800 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-              <h2 className="font-black text-xs uppercase tracking-wider text-neutral-200">
+              <h2 className="font-medium text-xs text-neutral-200">
                 Ready to Serve ({readyOrders.length})
               </h2>
             </div>
@@ -654,7 +657,7 @@ export default function KDSPage() {
             <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
               <div className="flex items-center gap-2.5">
                 <History className="w-5 h-5 text-amber-400" />
-                <h3 className="font-black text-sm uppercase tracking-wider text-white">
+                <h3 className="font-semibold text-sm uppercase tracking-wider text-white">
                   Recently Cleared Tickets
                 </h3>
               </div>
@@ -683,7 +686,7 @@ export default function KDSPage() {
                   >
                     <div>
                       <div className="font-bold text-xs text-neutral-100">
-                        {order.table?.name ? `Table ${order.table.name}` : `Order #${order.id.slice(-4).toUpperCase()}`}
+                        {order.table?.name ? tableLabel(order.table.name) : `Order #${order.id.slice(-4).toUpperCase()}`}
                       </div>
                       <div className="text-[11px] text-neutral-400">
                         {order.items?.map((i: any) => `${i.quantity}× ${i.menuItem?.name}`).join(', ')}
@@ -725,7 +728,7 @@ export default function KDSPage() {
         title={ticketToClear?.source === 'TAKEAWAY' ? 'Mark this takeaway collected?' : 'Mark this served?'}
         description={
           ticketToClear
-            ? `${ticketToClear.table?.name ? `Table ${ticketToClear.table.name}` : ticketToClear.customerName || 'This order'} leaves the kitchen. The front desk takes payment on Bills.`
+            ? `${ticketToClear.table?.name ? tableLabel(ticketToClear.table.name) : ticketToClear.customerName || 'This order'} leaves the kitchen. The front desk takes payment on Bills.`
             : 'This order leaves the kitchen. The front desk takes payment on Bills.'
         }
         confirmLabel="Served"
